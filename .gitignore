@@ -1,0 +1,23 @@
+# secrets and local state (never commit)
+.env
+.env.*
+!.env.example
+.circle/
+recovery_file*
+traces.jsonl
+console.jsonl
+
+# dependencies and build output
+node_modules/
+dist/
+.next/
+out/
+next-env.d.ts
+contracts/out/
+contracts/cache/
+cache/
+broadcast/
+*.log
+.DS_Store
+.backup/
+tsconfig.tsbuildinfo

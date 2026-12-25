@@ -1,0 +1,95 @@
+{
+  "contractAddress": "0x9c167615387935bfa241eb84f2f0b1dd1a44e0fd",
+  "network": "ARC-TESTNET",
+  "deployerWalletId": "3c2464b2-8369-52e2-a782-800bbeca5396",
+  "contract_code_path": "/home/user/app/contracts/TreasuryFactory.sol",
+  "contract_compiled_code_path": "/home/user/app/contracts/out/TreasuryFactory.sol/TreasuryFactory.json",
+  "contract_network_and_links": {
+    "Arc Testnet": "https://explorer.testnet.arc.io/address/0x9c167615387935bfa241eb84f2f0b1dd1a44e0fd"
+  },
+  "contract_deployments": [
+    {
+      "chain": "Arc Testnet",
+      "address": "0x9c167615387935bfa241eb84f2f0b1dd1a44e0fd",
+      "explorerUrl": "https://explorer.testnet.arc.io/address/0x9c167615387935bfa241eb84f2f0b1dd1a44e0fd",
+      "txHash": "0x4668139dc95e7e21a17eba599c7faba85d317557ffa3bc18725af9f98b191c48",
+      "deployedAt": "2026-12-25T17:36:07.528Z"
+    }
+  ],
+  "abi": [
+    {
+      "type": "function",
+      "name": "createTreasury",
+      "inputs": [
+        {
+          "name": "owners",
+          "type": "address[]",
+          "internalType": "address[]"
+        },
+        {
+          "name": "threshold",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "treasury",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "getTreasuries",
+      "inputs": [
+        {
+          "name": "owner",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "treasuries",
+          "type": "address[]",
+          "internalType": "address[]"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "event",
+      "name": "TreasuryCreated",
+      "inputs": [
+        {
+          "name": "treasury",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "creator",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "threshold",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "owners",
+          "type": "address[]",
+          "indexed": false,
+          "internalType": "address[]"
+        }
+      ],
+      "anonymous": false
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+# Predict.live server + Postgres on one machine (a VPS). From the repository root:
+#   cp deploy/predict/.env.example deploy/predict/.env      # then fill it in
+#   docker compose -f deploy/predict/docker-compose.yml --env-file deploy/predict/.env up -d --build
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: predict
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: predict
+    volumes:
+      - predict-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U predict -d predict"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # No published port: only the server container can reach the database.
+
+  server:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://predict:${POSTGRES_PASSWORD}@db:5432/predict
+      PREDICT_OPERATOR_PRIVATE_KEY: ${PREDICT_OPERATOR_PRIVATE_KEY:?set PREDICT_OPERATOR_PRIVATE_KEY}
+      PREDICT_ADMIN_ADDRESSES: ${PREDICT_ADMIN_ADDRESSES:-}
+      PREDICT_ESCROW_ADDRESS: ${PREDICT_ESCROW_ADDRESS:?set PREDICT_ESCROW_ADDRESS}
+      PREDICT_ESCROW_DEPLOY_BLOCK: ${PREDICT_ESCROW_DEPLOY_BLOCK:?set PREDICT_ESCROW_DEPLOY_BLOCK}
+      PREDICT_CORS_ORIGINS: ${PREDICT_CORS_ORIGINS:-}
+      PREDICT_RPC_URL: ${PREDICT_RPC_URL:-}
+    ports:
+      # Put a TLS reverse proxy (Caddy, nginx, Cloudflare Tunnel) in front and expose only that. Bound to localhost here.
+      - "127.0.0.1:3001:3001"
+
+volumes:
+  predict-db:

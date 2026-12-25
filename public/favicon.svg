@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Tranzactra">
+  <defs>
+    <linearGradient id="tz-loop" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="0.45" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="tz-line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="tz-line2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="tz-left" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="tz-right" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+  </defs>
+  <rect x="30" y="35" width="56" height="30" rx="15" transform="rotate(-45 58 50)" fill="none" stroke="url(#tz-loop)" stroke-width="10"/>
+  <path d="M58 36 70 43 58 50 46 43Z" fill="#bae6fd"/>
+  <path d="M46 43 58 50 58 64 46 57Z" fill="url(#tz-left)"/>
+  <path d="M58 50 70 43 70 57 58 64Z" fill="url(#tz-right)"/>
+  <path d="M58 36 70 43 70 57 58 64 46 57 46 43Z" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="0.8" stroke-linejoin="round"/>
+  <g stroke-linecap="round" stroke-width="3.4">
+    <path d="M18 32h16" stroke="url(#tz-line)"/>
+    <path d="M15 41h12" stroke="url(#tz-line)"/>
+    <path d="M7 50h16" stroke="url(#tz-line2)"/>
+  </g>
+</svg>
