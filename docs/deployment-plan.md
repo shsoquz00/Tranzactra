@@ -1,60 +1,76 @@
-# Deployment plan: Supabase database + Render backend and frontend
+# Deployment plan: backend and database on Railway, frontend as a static site
 
-Arc Testnet only. Everything below is a manual step on your accounts; the repo already has the configs (`render.yaml`, `deploy/supabase-rls.sql`, `deploy/backend.env.template`, `deploy/frontend.env.template`). Never paste a key or connection string into chat.
+Arc Testnet only. The steps below happen on your accounts. The repo already has the configs: `railway.json`, `Dockerfile.backend` and the variable templates in `deploy/`.
 
 ## Current state
 
-- Contracts are deployed on Arc Testnet and set in `.env` (see `AGENTS.md` for the list).
-- The Predict escrow owner and the Predict.live admin wallet are `0x1607aEcf882667AeF14204bd50C7815A3A8d4552`. The operator wallet is `0xe05F5f2ca1677AE0fff70DB8d2327141C3fEDF11`; its key is only in the sandbox `.env`.
-- In the sandbox, a Postgres container (fresh password) and the backend run locally, and the preview talks to them.
+- Contracts are deployed on Arc Testnet. Their addresses are listed in `AGENTS.md` and are the defaults inside the root `Dockerfile`. They are public values, not secrets.
+- Predict escrow: `0xd0309483dec61cf54b6bb05d96625061fbe977e8`, deploy block `79231729`. Owner and Predict.live admin wallet: `0x1607aEcf882667AeF14204bd50C7815A3A8d4552`. Operator wallet: `0xcc12f71b73AF602a5783AA9CD272e9B4163Fed8a`; its key is `PREDICT_OPERATOR_PRIVATE_KEY` in the sandbox `.env`.
+- In the sandbox, a local Postgres container and the backend run for the preview, and `DATABASE_URL` in `.env` points at that container. Railway does not read `.env`: you enter its variables in Railway.
+
+## Will the Railway free plan work?
+
+For testing and light use, very likely. For permanent use, it is tight. These are the figures behind that:
+
+- Free plan limits (Railway docs, checked 28 Dec 2026): $5 of usage each month, no card, 1 project with up to 3 services of up to 0.5 GB RAM, a one-click Postgres with a 0.5 GB volume, and a free `*.up.railway.app` address. Free services sleep after 5 to 10 minutes without outbound traffic, but the backend sends outbound traffic every second (price polling) and keeps a database connection open, so it should stay awake. That is Railway's documented behaviour, and I have not run it on Railway. When the $5 is used up, services stop until the next month.
+- Measured here in the sandbox (idle, no visitors): the backend uses about 88 MB of memory and about 3% of one CPU on average; Postgres uses about 68 MB. At Railway's rates ($10 per GB-month of memory, $20 per vCPU-month) that is roughly $2.4 a month for both services plus the volume.
+- Not measured, and the real risk: network egress ($0.05 per GB). The backend's own requests to the price feeds and the Arc RPC add up, and every open Predict.live tab polls the backend every second. A few visitors should fit; many will not.
+- Check the Usage page in Railway daily at first. If the credit runs short, the Hobby plan is $5 a month with $5 of usage included.
 
 ## 1. Before you start
 
-1. **Fund the operator wallet** with a little Arc Testnet USDC (Arc pays gas in USDC): use "Get test USDC" in the sidebar or Circle's faucet. Without gas, rounds with stakes cannot lock or settle and become refundable after an hour.
-2. **Rotate the operator for hosting (recommended).** The sandbox key has lived in a shared environment. Make a new key locally with `bun run scripts/predict-operator.ts`, fund its address, then from the owner wallet call `setOperator(newAddress)` on the escrow. Put the new key only in Render's secrets.
-3. Put the project in a GitHub repository (`.env` is gitignored). In Arc Studio, open the Integrations menu in the workbench header (or the + menu in the chat toolbar) and choose the GitHub push option.
+1. Send a little Arc Testnet USDC to the operator wallet (Arc pays gas in USDC): the "Get test USDC" button in the sidebar, or Circle's faucet. Without gas, rounds with stakes cannot lock or settle.
+2. Back up the operator key outside this sandbox (a password manager). Copy it from `.env` yourself; never paste it in chat.
+3. Push the project to GitHub (`.env` is gitignored): Integrations menu in the workbench header (or the + menu in the chat toolbar), then the GitHub push option. Railway deploys from the repository, so every file in this plan must be committed.
+4. Create a Railway account at railway.com. No card is needed for the Free plan.
 
-## 2. Supabase (database)
+## 2. Railway: database and backend
 
-1. Create a project and save the database password.
-2. Open Connect and copy the **Session pooler** string (port 5432): this is `DATABASE_URL`. Do not use the Transaction pooler (6543): the backend uses prepared statements and locked transactions. Add `?sslmode=require` if a connection is refused. The direct host is IPv6-only on the free tier, so the Session pooler is the safer choice.
-3. The backend creates its 12 `predict_*` tables on first start. After that first start, run `deploy/supabase-rls.sql` in the SQL editor. It turns on row-level security with no policies and removes access for Supabase's public API roles; the backend connects as `postgres` and is unaffected. Do not add `force row level security`.
-
-## 3. Render: backend
-
-Use New > Blueprint and pick the repo, or create a Web Service by hand: Docker, root `Dockerfile`, one instance, a paid always-on plan, health check `/api/predict/health`. A free web service spins down after 15 minutes without requests, which stops price polling and settlement.
-
-Values the Blueprint asks for (secrets stay in Render):
+1. Create a project (New Project, then Empty Project).
+2. Add the database: Create, Database, PostgreSQL. It is private to the project by default.
+3. Add the backend: Create, GitHub Repo, and pick your repository. Railway reads `railway.json`, which sets the builder to `Dockerfile.backend`, the health check path to `/api/predict/health`, one replica and restart on failure. If Railway uses a different Dockerfile, add the variable `RAILWAY_DOCKERFILE_PATH=Dockerfile.backend`.
+4. In the backend service, open Variables and add:
 
 | Variable | Value |
-| --- | --- |
-| `DATABASE_URL` | Supabase Session pooler string (secret) |
-| `PREDICT_OPERATOR_PRIVATE_KEY` | the operator key, 0x-prefixed (secret) |
+|---|---|
+| `DATABASE_URL` | the reference `${{Postgres.DATABASE_URL}}` (pick the Postgres service in the variable picker) |
+| `PREDICT_OPERATOR_PRIVATE_KEY` | the operator key, as a secret |
+| `PREDICT_ESCROW_ADDRESS` | `0xd0309483dec61cf54b6bb05d96625061fbe977e8` |
+| `PREDICT_ESCROW_DEPLOY_BLOCK` | `79231729` |
+| `PREDICT_ADMIN_ADDRESSES` | `0x1607aEcf882667AeF14204bd50C7815A3A8d4552` |
 | `PREDICT_RPC_URL` | your own Arc Testnet RPC URL (recommended; the public one rate-limits the indexer) |
-| `PREDICT_CORS_ORIGINS` | the static site's origin, set in step 5 |
+| `PREDICT_CORS_ORIGINS` | added in step 3 below, once the site exists |
 
-Already filled in by `render.yaml`: `PREDICT_ESCROW_ADDRESS`, `PREDICT_ESCROW_DEPLOY_BLOCK`, `PREDICT_ADMIN_ADDRESSES`. Do not set `PORT`. Check `https://YOUR-BACKEND/api/predict/health` returns `"ok":true,"feedHealthy":true`.
+   Do not set `PORT` or `PREDICT_PORT`: Railway provides `PORT` and the backend follows it.
+5. Open Settings, Networking, and choose Generate Domain. Note the `https://...up.railway.app` address.
+6. Deploy and watch the logs for `USDC mode on` and `listening on http://0.0.0.0:`. The backend creates its own tables on first start; there is nothing to migrate and no row-level-security step.
+7. Check `https://YOUR-RAILWAY-ADDRESS/api/predict/health`. It should return `"ok":true` and `"feedHealthy":true`.
 
-## 4. Render: frontend (static site)
+If the private database address does not connect, open the Postgres service, enable public access under Networking, and use `${{Postgres.DATABASE_PUBLIC_URL}}` instead. Public traffic counts toward egress.
 
-Blueprint or by hand: build command `bun install && bun run build:client`, publish directory `out`. Bun is available because the repo has `bun.lock` and `.bun-version`. The contract addresses are filled in by `render.yaml`. Set `NEXT_PUBLIC_PREDICT_API_URL` to your backend URL (no path), then deploy. Keep `NEXT_PUBLIC_GEMINI_API_KEY` empty on a public site. Never add a database string or operator key to the static site; the build fails if a server secret ends up in the bundle.
+## 3. Frontend (free static host)
 
-## 5. Link and check
+1. In the sandbox `.env`, add `NEXT_PUBLIC_PREDICT_API_URL=https://YOUR-RAILWAY-ADDRESS` (no trailing slash or path). Restart the dev server, because `.env` changes do not hot-reload.
+2. Deploy the frontend with Arc Studio: connect Netlify, Vercel or Hugging Face from the Integrations menu, then say "deploy this". It uploads a static build that includes the contract addresses and the backend address. Leave `NEXT_PUBLIC_GEMINI_API_KEY` empty for a public site.
+3. In Railway, set `PREDICT_CORS_ORIGINS` on the backend to the site's exact address (for example `https://your-site.netlify.app`, no path), so the browser may call the API. The service redeploys.
 
-1. Set `PREDICT_CORS_ORIGINS` on the backend to the static site's exact origin (no trailing slash or path) and redeploy the backend.
-2. Open the site: Predict.live should show prices and the chart, not the "not available" card.
-3. With a wallet holding testnet USDC, stake a small amount and watch it under My predictions.
-4. Sign in to the Admin tab with the admin wallet.
-5. Watch the backend logs for repeated RPC errors, and check the operator wallet still has gas after a few rounds.
+## 4. Check that it works
 
-## Troubleshooting
+- The site loads and Predict.live shows live prices instead of the "not available" card.
+- Connect a wallet that holds testnet USDC, stake a small amount, and watch it appear under My predictions within a few seconds.
+- Sign in to the Admin tab with the admin wallet.
+- The operator wallet's balance drops slightly after the first round with stakes locks and settles.
 
-- **"Not available" card:** the backend URL is wrong or was not baked into the build, or `PREDICT_CORS_ORIGINS` does not match the site origin exactly.
-- **Backend exits with "DATABASE_URL is not set":** the variable is missing on the Render service.
-- **Database connection refused or hangs:** use the Session pooler string, add `?sslmode=require`, check the password.
-- **Rounds never lock or settle:** the operator key is missing, is not the escrow's current operator, or has no USDC for gas.
-- **Prices unhealthy:** the host cannot reach Coinbase or Kraken from its region.
+## 5. Quick check of the free plan
 
-## Costs
+- Open the backend's Metrics tab: outbound traffic should be steady, which is what keeps it from sleeping.
+- Open Usage: after a day, multiply the cost so far by 30 and compare with $5.
+- If `/health` is slow after a quiet period, the service was asleep; if that happens repeatedly, rounds can be missed, so move to Hobby.
 
-Supabase free database, a Render static site (free), and a paid Render Web Service for the backend. Confirm current prices on the Render pricing page.
+## 6. Keep in mind
+
+- Run exactly one backend with this operator key. When Railway goes live, stop the sandbox backend, or both will post prices.
+- Do not scale the Railway service to more than one replica.
+- The Free plan allows one volume of 0.5 GB. The backend prunes old price ticks hourly, so this is enough for testing.
+- Rotating the operator later: make a new key (`bun run scripts/predict-operator.ts`), fund it, and have the escrow owner call `setOperator(newAddress)` on the escrow.
+- `Dockerfile` at the repo root still builds frontend and backend into one image for hosts that run a single service. Railway uses `Dockerfile.backend`.

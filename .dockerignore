@@ -5,8 +5,6 @@ dist
 .env.*
 .circle
 contracts
-scripts
-public
 *.log
 *.jsonl
 arc-studio-plans

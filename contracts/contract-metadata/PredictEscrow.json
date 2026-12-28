@@ -1,13 +1,20 @@
 {
-  "contractAddress": "0xfea6b3e238f79ca2f39ae673ce578ae39a6836b0",
+  "contractAddress": "0xd0309483dec61cf54b6bb05d96625061fbe977e8",
   "network": "ARC-TESTNET",
   "deployerWalletId": "3c2464b2-8369-52e2-a782-800bbeca5396",
   "contract_code_path": "/home/user/app/contracts/PredictEscrow.sol",
   "contract_compiled_code_path": "/home/user/app/contracts/out/PredictEscrow.sol/PredictEscrow.json",
   "contract_network_and_links": {
-    "Arc Testnet": "https://explorer.testnet.arc.io/address/0xfea6b3e238f79ca2f39ae673ce578ae39a6836b0"
+    "Arc Testnet": "https://explorer.testnet.arc.io/address/0xd0309483dec61cf54b6bb05d96625061fbe977e8"
   },
   "contract_deployments": [
+    {
+      "chain": "Arc Testnet",
+      "address": "0xd0309483dec61cf54b6bb05d96625061fbe977e8",
+      "explorerUrl": "https://explorer.testnet.arc.io/address/0xd0309483dec61cf54b6bb05d96625061fbe977e8",
+      "txHash": "0x926494cd8a4945ce2ab70039a318ca01b562c620408427396c85660825ffb616",
+      "deployedAt": "2026-12-25T18:57:43.175Z"
+    },
     {
       "chain": "Arc Testnet",
       "address": "0xfea6b3e238f79ca2f39ae673ce578ae39a6836b0",

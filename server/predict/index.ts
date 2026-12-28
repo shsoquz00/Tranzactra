@@ -1,3 +1,4 @@
+import { createStaticHandler } from './static'
 import { CONFIG } from './config'
 import { migrate, sql } from './db'
 import { ExchangeFeed } from './feed'
@@ -35,10 +36,19 @@ if (chainConfig.enabled) {
 }
 
 const handler = createHandler({ feed, ledger, scheduler })
+// Optional: serve the static frontend from the same process (one Web Service for the whole app). Set PREDICT_STATIC_DIR to the export folder.
+const staticHandler = createStaticHandler(process.env.PREDICT_STATIC_DIR?.trim() ?? '')
+if (staticHandler) console.log(`[predict] serving the frontend from ${process.env.PREDICT_STATIC_DIR}`)
 const server = Bun.serve({
   port: CONFIG.port,
   hostname: CONFIG.host,
-  fetch: (req, srv) => handler(req, srv),
+  fetch: async (req, srv) => {
+    if (staticHandler && !new URL(req.url).pathname.startsWith('/api/predict')) {
+      const page = await staticHandler(req)
+      if (page) return page
+    }
+    return handler(req, srv)
+  },
 })
 
 console.log(`[predict] listening on http://${CONFIG.host}:${server.port}`)
