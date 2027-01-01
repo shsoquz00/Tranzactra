@@ -2,7 +2,7 @@
 
 For the full step-by-step checklist with every variable, use `docs/railway-checklist.md`.
 
-Arc Testnet only. The steps below happen on your accounts. The repo already has the configs: `railway.json`, `Dockerfile.backend` and the variable templates in `deploy/`.
+Arc Testnet only. The steps below happen on your accounts. The repo already has the configs: `railway.json`, `Dockerfile` and the variable templates in `deploy/`.
 
 ## Current state
 
@@ -30,7 +30,7 @@ For testing and light use, very likely. For permanent use, it is tight. These ar
 
 1. Create a project (New Project, then Empty Project).
 2. Add the database: Create, Database, PostgreSQL. It is private to the project by default.
-3. Add the backend: Create, GitHub Repo, and pick your repository. Railway reads `railway.json`, which sets the builder to `Dockerfile.backend`, the health check path to `/api/predict/health`, one replica and restart on failure. If Railway uses a different Dockerfile, add the variable `RAILWAY_DOCKERFILE_PATH=Dockerfile.backend`.
+3. Add the backend: Create, GitHub Repo, and pick your repository. Railway reads `railway.json`, which sets the builder to `Dockerfile` (frontend and server in one image), the health check path to `/api/predict/health`, one replica and restart on failure. If Railway uses a different Dockerfile, add the variable `RAILWAY_DOCKERFILE_PATH=Dockerfile.backend`.
 4. In the backend service, open Variables and add:
 
 | Variable | Value |
@@ -41,7 +41,6 @@ For testing and light use, very likely. For permanent use, it is tight. These ar
 | `PREDICT_ESCROW_DEPLOY_BLOCK` | `79231729` |
 | `PREDICT_ADMIN_ADDRESSES` | `0x1607aEcf882667AeF14204bd50C7815A3A8d4552` |
 | `PREDICT_RPC_URL` | your own Arc Testnet RPC URL (recommended; the public one rate-limits the indexer) |
-| `PREDICT_CORS_ORIGINS` | added in step 3 below, once the site exists |
 
    Do not set `PORT` or `PREDICT_PORT`: Railway provides `PORT` and the backend follows it.
 5. Open Settings, Networking, and choose Generate Domain. Note the `https://...up.railway.app` address.
@@ -50,15 +49,13 @@ For testing and light use, very likely. For permanent use, it is tight. These ar
 
 If the private database address does not connect, open the Postgres service, enable public access under Networking, and use `${{Postgres.DATABASE_PUBLIC_URL}}` instead. Public traffic counts toward egress.
 
-## 3. Frontend (free static host)
+## 3. The frontend
 
-1. In the sandbox `.env`, add `NEXT_PUBLIC_PREDICT_API_URL=https://YOUR-RAILWAY-ADDRESS` (no trailing slash or path). Restart the dev server, because `.env` changes do not hot-reload.
-2. Deploy the frontend with Arc Studio: connect Netlify, Vercel or Hugging Face from the Integrations menu, then say "deploy this". It uploads a static build that includes the contract addresses and the backend address. Leave `NEXT_PUBLIC_GEMINI_API_KEY` empty for a public site.
-3. In Railway, set `PREDICT_CORS_ORIGINS` on the backend to the site's exact address (for example `https://your-site.netlify.app`, no path), so the browser may call the API. The service redeploys.
+The root `Dockerfile` builds the frontend into the image and the server serves it, so the app opens at your Railway address and calls the API on the same origin. Leave `PREDICT_CORS_ORIGINS` and `NEXT_PUBLIC_PREDICT_API_URL` unset. If the Railway build runs out of memory, switch `railway.json` to `Dockerfile.backend` and host the frontend on a free static host instead (then set both variables).
 
 ## 4. Check that it works
 
-- The site loads and Predict.live shows live prices instead of the "not available" card.
+- Your Railway address opens the app, and Predict.live shows live prices instead of the "not available" card.
 - Connect a wallet that holds testnet USDC, stake a small amount, and watch it appear under My predictions within a few seconds.
 - Sign in to the Admin tab with the admin wallet.
 - The operator wallet's balance drops slightly after the first round with stakes locks and settles.
@@ -75,7 +72,7 @@ If the private database address does not connect, open the Postgres service, ena
 - Do not scale the Railway service to more than one replica.
 - The Free plan allows one volume of 0.5 GB. The backend prunes old price ticks hourly, so this is enough for testing.
 - Rotating the operator later: make a new key (`bun run scripts/predict-operator.ts`), fund it, and have the escrow owner call `setOperator(newAddress)` on the escrow.
-- `Dockerfile` at the repo root still builds frontend and backend into one image for hosts that run a single service. Railway uses `Dockerfile.backend`.
+- `Dockerfile` at the repo root still builds frontend and backend into one image for hosts that run a single service. `Dockerfile.backend` (API only) is the fallback if the Railway build runs out of memory. Railway now uses `Dockerfile`.
 
 ## 7. Troubleshooting: "cannot read escrow rules ... returned no data ("0x")"
 
