@@ -12,7 +12,7 @@ import { LiveConstellation } from '@/predict/LiveConstellation'
 import { useNow } from '@/hooks/useNow'
 import { useRefuel } from '@/hooks/useRefuel'
 import { refuelAmount } from '@/lib/refuel'
-import { UNISWAP_LOCKED } from '@/lib/uniswap'
+import { REFUEL_LOCKED } from '@/lib/uniswap'
 import { destOf, isInFlight, tokenOf, type BridgeRecord } from '@/lib/history'
 import { getBridgeChain } from '@/lib/networks'
 import { fmtUsdc } from '@/lib/format'
@@ -82,12 +82,12 @@ function RefuelCard({ record, refuel, nowMs }: { record: BridgeRecord; refuel: R
           <p className="text-xs text-slate-400 text-pretty">
             Your transfer arrived. Swap {fmtUsdc(amountIn, 4)} USDC into {dest.nativeSymbol} so you are not stranded. This is one more wallet step and needs a little {dest.nativeSymbol} to sign.
           </p>
-          {UNISWAP_LOCKED && (
+          {REFUEL_LOCKED && (
             <p className="flex items-center gap-1.5 text-xs text-amber-200">
-              <Lock className="size-3.5 shrink-0" aria-hidden /> Not ready: the gas top-up uses Uniswap V3, which is locked for now.
+              <Lock className="size-3.5 shrink-0" aria-hidden /> Not ready: the gas top-up is locked for now.
             </p>
           )}
-          <button type="button" className="btn-primary !min-h-10" disabled={working || UNISWAP_LOCKED} onClick={() => void refuel.run(record, nowMs)}>
+          <button type="button" className="btn-primary !min-h-10" disabled={working || REFUEL_LOCKED} onClick={() => void refuel.run(record, nowMs)}>
             {working ? (
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden /> {refuel.state.detail ?? 'Working...'}

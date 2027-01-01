@@ -1,5 +1,7 @@
 # Deployment plan: backend and database on Railway, frontend as a static site
 
+For the full step-by-step checklist with every variable, including the launchpad service, use `docs/railway-checklist.md`.
+
 Arc Testnet only. The steps below happen on your accounts. The repo already has the configs: `railway.json`, `Dockerfile.backend` and the variable templates in `deploy/`.
 
 ## Current state
@@ -74,3 +76,13 @@ If the private database address does not connect, open the Postgres service, ena
 - The Free plan allows one volume of 0.5 GB. The backend prunes old price ticks hourly, so this is enough for testing.
 - Rotating the operator later: make a new key (`bun run scripts/predict-operator.ts`), fund it, and have the escrow owner call `setOperator(newAddress)` on the escrow.
 - `Dockerfile` at the repo root still builds frontend and backend into one image for hosts that run a single service. Railway uses `Dockerfile.backend`.
+
+## 7. Troubleshooting: "cannot read escrow rules ... returned no data ("0x")"
+
+The escrow exists on Arc Testnet, so this means the backend is asking the wrong place. The log line now says which:
+
+- `<host> is chain N, but PREDICT_CHAIN_ID is 5042002`: `PREDICT_RPC_URL` points at a different network. Set it to `https://rpc.testnet.arc.io` or your own Arc Testnet RPC URL, or delete the variable to use the default. Also delete `PREDICT_CHAIN_ID` unless it is exactly `5042002`.
+- `is the right chain but has no contract at 0x...`: `PREDICT_ESCROW_ADDRESS` is wrong (expected `0xd0309483dec61cf54b6bb05d96625061fbe977e8`), or the RPC node is behind. Check for spaces, quotes or a truncated address.
+- `could not be reached`: the RPC URL is wrong or down, or rate-limited. Use your own provider URL.
+
+After changing a Railway variable, wait for the automatic redeploy and look for `USDC mode on` with no `cannot read escrow rules` line after it.

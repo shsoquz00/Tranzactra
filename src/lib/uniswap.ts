@@ -1,4 +1,5 @@
-import { isAddress, parseAbi, type Address } from 'viem'
+import { getAddress, isAddress, parseAbi, type Address, type PublicClient } from 'viem'
+import { withTimeout } from './withTimeout'
 
 /** Uniswap V3 contracts on a test network, from Uniswap's published deployment list (set in .env, never typed here). */
 export interface UniswapDeployment {
@@ -8,17 +9,19 @@ export interface UniswapDeployment {
   weth: Address
 }
 
-function readDeployments(): Record<number, UniswapDeployment> {
-  const raw = (process.env.NEXT_PUBLIC_UNISWAP_V3_TESTNET_ADDRESSES ?? '').trim()
-  if (!raw) return {}
+/** Reads the JSON in NEXT_PUBLIC_UNISWAP_V3_TESTNET_ADDRESSES: { "<chainId>": { factory, quoter, router, weth } }. Bad entries are dropped. */
+export function parseDeployments(raw: string): Record<number, UniswapDeployment> {
+  const text = raw.trim()
+  if (!text) return {}
   try {
-    const parsed: unknown = JSON.parse(raw)
+    const parsed: unknown = JSON.parse(text)
     if (typeof parsed !== 'object' || parsed === null) return {}
     const out: Record<number, UniswapDeployment> = {}
     for (const [id, value] of Object.entries(parsed as Record<string, unknown>)) {
       const v = value as Partial<Record<keyof UniswapDeployment, unknown>>
-      const ok = (['factory', 'quoter', 'router', 'weth'] as const).every((k) => typeof v[k] === 'string' && isAddress(v[k]))
-      if (ok) out[Number(id)] = v as unknown as UniswapDeployment
+      const keys = ['factory', 'quoter', 'router', 'weth'] as const
+      if (!keys.every((k) => typeof v[k] === 'string' && isAddress(v[k], { strict: false }))) continue
+      out[Number(id)] = { factory: getAddress(v.factory as string), quoter: getAddress(v.quoter as string), router: getAddress(v.router as string), weth: getAddress(v.weth as string) }
     }
     return out
   } catch {
@@ -26,7 +29,7 @@ function readDeployments(): Record<number, UniswapDeployment> {
   }
 }
 
-const DEPLOYMENTS = readDeployments()
+const DEPLOYMENTS = parseDeployments(process.env.NEXT_PUBLIC_UNISWAP_V3_TESTNET_ADDRESSES ?? '')
 
 /** Test networks with a configured Uniswap V3 deployment. */
 export const UNISWAP_CHAINS: ReadonlyArray<{ chainId: number; name: string }> = [
@@ -36,15 +39,23 @@ export const UNISWAP_CHAINS: ReadonlyArray<{ chainId: number; name: string }> = 
 ].filter((c) => !!DEPLOYMENTS[c.chainId])
 
 /**
- * Uniswap V3 is locked while it is not ready: this one switch keeps it visible in the UI but takes it out of every
- * route and execution path. `getDeployment` returns nothing while locked, so quotes, swaps, the gas top-up and the
- * intent bar's suggestions all stay off. Set to false to turn the feature back on.
+ * Direct swaps are on whenever at least one deployment is configured. They are locked only when
+ * NEXT_PUBLIC_UNISWAP_V3_TESTNET_ADDRESSES is empty, and then `getDeployment` returns nothing, so quotes and swaps stay off.
+ * Every swap reads the pools and QuoterV2 and signs one SwapRouter02 call from the user's wallet. No routing API is involved.
  */
-export const UNISWAP_LOCKED = true
+export const UNISWAP_LOCKED = Object.keys(DEPLOYMENTS).length === 0
 export const UNISWAP_NOT_READY = 'Uniswap V3 is not ready yet.'
 
-/** The usable deployment on a chain; nothing while Uniswap V3 is locked. */
+/** The usable deployment for swaps on a chain; nothing while swaps are locked. */
 export const getDeployment = (chainId: number): UniswapDeployment | undefined => (UNISWAP_LOCKED ? undefined : DEPLOYMENTS[chainId])
+
+/**
+ * The gas top-up after a bridge also swaps through Uniswap, but its pools are not checked yet, so it has its own switch.
+ * It stays locked until you set this to false.
+ */
+export const REFUEL_LOCKED = true
+/** The deployment the gas top-up may use; nothing while it is locked. */
+export const getRefuelDeployment = (chainId: number): UniswapDeployment | undefined => (REFUEL_LOCKED ? undefined : DEPLOYMENTS[chainId])
 /** Whether Uniswap V3 exists on a chain at all, for showing why something is locked. Never use this to enable an action. */
 export const hasDeployment = (chainId: number): boolean => !!DEPLOYMENTS[chainId]
 
@@ -65,6 +76,32 @@ export const routerAbi = parseAbi([
   'function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96) params) payable returns (uint256 amountOut)',
   'function multicall(uint256 deadline, bytes[] data) payable returns (bytes[] results)',
 ])
+
+/** Uniswap's periphery contracts (QuoterV2, SwapRouter02) record the factory and WETH they were deployed with. */
+export const peripheryAbi = parseAbi(['function factory() view returns (address)', 'function WETH9() view returns (address)'])
+
+export interface DeploymentCheck {
+  ok: boolean
+  /** Plain-language reason when the configured addresses do not match each other. */
+  reason?: string
+}
+
+/**
+ * Proves the configured addresses belong together before anything is quoted or signed: the router and the quoter must
+ * both point at the configured factory and WETH. A typo in .env fails here instead of sending a trade to the wrong contract.
+ */
+export async function verifyDeployment(client: Pick<PublicClient, 'readContract'>, dep: UniswapDeployment): Promise<DeploymentCheck> {
+  const read = (address: Address, functionName: 'factory' | 'WETH9') => withTimeout(client.readContract({ address, abi: peripheryAbi, functionName }), 12_000)
+  try {
+    const [routerFactory, routerWeth, quoterFactory, quoterWeth] = await Promise.all([read(dep.router, 'factory'), read(dep.router, 'WETH9'), read(dep.quoter, 'factory'), read(dep.quoter, 'WETH9')])
+    const same = (a: Address, b: Address) => a.toLowerCase() === b.toLowerCase()
+    if (!same(routerFactory, dep.factory) || !same(quoterFactory, dep.factory)) return { ok: false, reason: 'The configured Uniswap router or quoter does not use the configured factory, so swaps are blocked. Check NEXT_PUBLIC_UNISWAP_V3_TESTNET_ADDRESSES.' }
+    if (!same(routerWeth, dep.weth) || !same(quoterWeth, dep.weth)) return { ok: false, reason: 'The configured WETH does not match the one Uniswap uses on this network, so swaps are blocked. Check NEXT_PUBLIC_UNISWAP_V3_TESTNET_ADDRESSES.' }
+    return { ok: true }
+  } catch {
+    return { ok: false, reason: 'Could not read the Uniswap contracts on this network. The address may be wrong or the network may be busy. Try again in a moment.' }
+  }
+}
 
 export interface UniToken {
   address: Address

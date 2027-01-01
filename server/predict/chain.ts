@@ -39,8 +39,32 @@ export async function readRules(): Promise<EscrowRules | null> {
     const [feeBps, minStake, maxStake, lockBuffer, staleTimeout, op, owner] = await Promise.all([call('feeBps'), call('minStake'), call('maxStake'), call('lockBuffer'), call('staleTimeout'), call('operator'), call('owner')])
     return { feeBps: Number(feeBps), minStake, maxStake, lockBuffer: Number(lockBuffer), staleTimeout: Number(staleTimeout), operator: op, owner }
   } catch (error) {
-    console.error('[predict] cannot read escrow rules:', error instanceof Error ? error.message : error)
+    console.error('[predict] cannot read escrow rules:', await explainReadFailure(address, error))
     return null
+  }
+}
+
+/** Turns "returned no data" into the actual cause: the wrong network, a wrong address, or an unreachable RPC. Logs only the RPC host, never its path or key. */
+async function explainReadFailure(address: string, error: unknown): Promise<string> {
+  const first = (error instanceof Error ? error.message : String(error)).split('\n')[0]
+  let host = 'unknown host'
+  try {
+    host = new URL(chainConfig.rpcUrl).host
+  } catch {
+    // keep the placeholder
+  }
+  try {
+    const rpcChainId = await publicClient.getChainId()
+    if (rpcChainId !== chainConfig.chainId) {
+      return `${host} is chain ${rpcChainId}, but PREDICT_CHAIN_ID is ${chainConfig.chainId} (${chainConfig.network}). Point PREDICT_RPC_URL at a ${chainConfig.network} RPC (or fix PREDICT_CHAIN_ID).`
+    }
+    const code = await publicClient.getCode({ address: address as `0x${string}` })
+    if (!code || code === '0x') {
+      return `${host} is the right chain (${rpcChainId}) but has no contract at ${address}. Check PREDICT_ESCROW_ADDRESS, or the RPC node may be behind.`
+    }
+    return `${host} (chain ${rpcChainId}) has code at ${address} but the call failed: ${first}`
+  } catch (e) {
+    return `${host} could not be reached (${e instanceof Error ? e.message.split('\n')[0] : e}). Original error: ${first}`
   }
 }
 

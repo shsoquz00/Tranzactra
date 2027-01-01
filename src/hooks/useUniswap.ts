@@ -1,14 +1,42 @@
 'use client'
 
 import { useCallback, useState } from 'react'
-import { useQueries } from '@tanstack/react-query'
-import { encodeFunctionData, erc20Abi, zeroAddress, type Hex } from 'viem'
+import { useQueries, useQuery } from '@tanstack/react-query'
+import { encodeFunctionData, erc20Abi, zeroAddress, type Hex, type PublicClient } from 'viem'
 import { useAccount, useConfig } from 'wagmi'
 import { getPublicClient, readContract, writeContract } from 'wagmi/actions'
-import { FEE_TIERS, factoryAbi, getDeployment, poolAbi, quoterAbi, routerAbi, type UniToken } from '@/lib/uniswap'
+import { FEE_TIERS, factoryAbi, getDeployment, poolAbi, quoterAbi, routerAbi, verifyDeployment, type DeploymentCheck, type UniToken } from '@/lib/uniswap'
 import { bufferedGas } from '@/lib/fees'
 import { describeError, isUserRejection, runTx } from '@/lib/tx'
 import { withTimeout } from '@/lib/withTimeout'
+
+/** One address check per chain per page load: a passing result is reused, a failing one is tried again next time. */
+const deploymentChecks = new Map<number, Promise<DeploymentCheck>>()
+
+function checkedDeployment(chainId: number, client: PublicClient | undefined): Promise<DeploymentCheck> {
+  const dep = getDeployment(chainId)
+  if (!dep || !client) return Promise.resolve({ ok: false, reason: 'Uniswap is not set up for this network.' })
+  const cached = deploymentChecks.get(chainId)
+  if (cached) return cached
+  const pending = verifyDeployment(client, dep).then((check) => {
+    if (!check.ok) deploymentChecks.delete(chainId)
+    return check
+  })
+  deploymentChecks.set(chainId, pending)
+  return pending
+}
+
+/** Whether the configured Uniswap addresses on this chain belong together (router, quoter, factory and WETH agree). */
+export function useDeploymentCheck(chainId: number) {
+  const config = useConfig()
+  return useQuery({
+    queryKey: ['uniswap-deployment-check', chainId],
+    enabled: !!getDeployment(chainId),
+    staleTime: 60_000,
+    retry: 0,
+    queryFn: () => checkedDeployment(chainId, getPublicClient(config, { chainId }) as PublicClient | undefined),
+  })
+}
 
 export interface LegInput {
   tokenIn: UniToken
@@ -38,6 +66,8 @@ export function useLegQuotes(chainId: number, legs: ReadonlyArray<LegInput | und
         const dep = getDeployment(chainId)
         const client = getPublicClient(config, { chainId: chainId })
         if (!dep || !client || !leg) return null
+        const check = await checkedDeployment(chainId, client)
+        if (!check.ok) throw new Error(check.reason)
         const answers = await Promise.all(
           FEE_TIERS.map(async (fee) => {
             try {
@@ -94,6 +124,11 @@ export function useUniswapSwap(onSettled?: () => void) {
       const dep = getDeployment(chainId)
       if (!address || !dep) return false
       try {
+        // 0. The configured addresses must belong together before anything is approved or signed.
+        setState({ step: 'working', detail: 'Checking the Uniswap contracts' })
+        const check = await checkedDeployment(chainId, getPublicClient(config, { chainId }))
+        if (!check.ok) throw new Error(check.reason)
+
         // 1. Allowances: one exact-amount approval per input token, never unlimited.
         const needs = new Map<string, { token: UniToken; total: bigint }>()
         for (const leg of legs) {

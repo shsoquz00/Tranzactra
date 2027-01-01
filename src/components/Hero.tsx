@@ -1,9 +1,9 @@
 'use client'
 
-import { Send, Terminal, Vault, WalletCards, Zap } from 'lucide-react'
+import { Rocket, Send, Terminal, Vault, WalletCards, Zap } from 'lucide-react'
 import { AgentConsole } from './AgentConsole'
 
-export type ToolView = 'bridge' | 'vault' | 'payments' | 'agent' | 'portfolio' | 'predict'
+export type ToolView = 'bridge' | 'vault' | 'payments' | 'agent' | 'portfolio' | 'predict' | 'launchpad'
 
 export function Hero({ onSelect }: { onSelect: (view: ToolView) => void }) {
   return (
@@ -45,6 +45,20 @@ export function Hero({ onSelect }: { onSelect: (view: ToolView) => void }) {
                 $
               </span>
               Predict.live
+            </button>
+          </div>
+          <div className="sm:basis-full" role="group" aria-label="Memecoins">
+            <p className="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-fuchsia-700">Memecoins</p>
+            <button
+              type="button"
+              onClick={() => onSelect('launchpad')}
+              className="group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-fuchsia-500 bg-gradient-to-r from-fuchsia-400 to-violet-500 px-4 font-mono text-sm font-semibold text-slate-950 shadow-lg shadow-fuchsia-500/30 transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-600 sm:min-h-12 sm:w-auto sm:px-5 lg:min-h-14 lg:text-base"
+            >
+              <Rocket className="size-4" aria-hidden />
+              <span aria-hidden className="text-slate-900/60">
+                $
+              </span>
+              Memecoins
             </button>
           </div>
           <button

@@ -28,7 +28,7 @@ import { useUsdcBalance } from '@/hooks/useUsdcBalance'
 import { fmtUsdc, sanitizeAmountInput, tryParseUsdc } from '@/lib/format'
 import { quoteForward } from '@/lib/forward'
 import { MAX_REFUEL_BPS, refuelAmount } from '@/lib/refuel'
-import { UNISWAP_LOCKED, getDeployment, hasDeployment } from '@/lib/uniswap'
+import { REFUEL_LOCKED, getRefuelDeployment, hasDeployment } from '@/lib/uniswap'
 import { FAST_FINALITY, fetchFeeTiers, fetchForwardTiers, maxFeeFor, quotedFee } from '@/lib/iris'
 import { VAULT_ADDRESS, isArc, tokenAddress, type BridgeChain, type TokenSymbol } from '@/lib/networks'
 import { formatUsdc } from '@/onchain-money'
@@ -156,9 +156,9 @@ export function BridgeCard({ flow, eurc, onStarted, onOpenSwap, from, to, onRout
 
   // A custom recipient is scanned on the destination chain before it can be used.
   // Gas top-up: only where Uniswap exists on the destination (not Arc, where USDC is the gas token), to your own wallet, with your own claim.
-  const canRefuel = !isEurc && !!getDeployment(to.chainId) && !customActive && !useGasless && !gaslessOn
-  // While Uniswap V3 is locked the top-up stays visible but cannot be turned on.
-  const refuelLocked = UNISWAP_LOCKED && !isEurc && hasDeployment(to.chainId) && !customActive && !useGasless && !gaslessOn
+  const canRefuel = !isEurc && !!getRefuelDeployment(to.chainId) && !customActive && !useGasless && !gaslessOn
+  // While the gas top-up is locked it stays visible but cannot be turned on.
+  const refuelLocked = REFUEL_LOCKED && !isEurc && hasDeployment(to.chainId) && !customActive && !useGasless && !gaslessOn
   const refuelIn = canRefuel && refuelOn && amount ? refuelAmount(amount, Math.min(refuelBps, MAX_REFUEL_BPS)) : null
   const refuelQuote = useRefuelQuote(to.chainId, refuelIn)
   const refuelActive = canRefuel && refuelOn
@@ -452,7 +452,7 @@ export function BridgeCard({ flow, eurc, onStarted, onOpenSwap, from, to, onRout
             <p className="flex items-start gap-2 border-t border-white/10 pt-2 text-[11px] text-amber-200" title="Not ready">
               <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
               <span>
-                Gas top-up on {to.name} is locked. It uses Uniswap V3, which is not ready yet.
+                Gas top-up on {to.name} is locked. It is not ready yet.
               </span>
             </p>
           )}

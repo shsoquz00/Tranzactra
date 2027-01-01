@@ -9,7 +9,7 @@ import { erc20Abi } from 'viem'
 import { FeeBreakdown } from './FeeBreakdown'
 import { SlippageControl } from './SlippageControl'
 import { ChainIcon, Skeleton, TxLink } from './ui'
-import { useLegQuotes, useUniswapSwap, type LegInput, type SwapLeg } from '@/hooks/useUniswap'
+import { useDeploymentCheck, useLegQuotes, useUniswapSwap, type LegInput, type SwapLeg } from '@/hooks/useUniswap'
 import { useGasUsd } from '@/hooks/useGasUsd'
 import { useNow } from '@/hooks/useNow'
 import { fmtUsdc } from '@/lib/format'
@@ -81,6 +81,8 @@ export function UniswapSwapCard({ initialChainId, initialIn, initialOut }: { ini
   const [customError, setCustomError] = useState<string>()
   const swap = useUniswapSwap()
   const dep = getDeployment(chainId)
+  const deploymentCheck = useDeploymentCheck(chainId)
+  const blocked = deploymentCheck.data && !deploymentCheck.data.ok ? deploymentCheck.data.reason : undefined
 
   // Tokens you can pick on this chain: WETH, USDC, EURC where it exists, and any token you saved.
   const tokens: UniToken[] = []
@@ -159,6 +161,7 @@ export function UniswapSwapCard({ initialChainId, initialIn, initialOut }: { ini
 
   const problem = ((): string | null => {
     if (!dep) return 'Uniswap is not set up for this network'
+    if (blocked) return 'Uniswap addresses failed the check'
     for (const [i, v] of view.entries()) {
       const n = view.length > 1 ? `Swap ${i + 1}: ` : ''
       if (!v.tokenIn || !v.tokenOut) return `${n}Pick two tokens`
@@ -199,8 +202,9 @@ export function UniswapSwapCard({ initialChainId, initialIn, initialOut }: { ini
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide text-amber-200">Testnet only</span>
-        <span className="text-xs text-slate-400">Uniswap V3 on test networks. Pools can be thin or oddly priced: read each quote.</span>
+        <span className="text-xs text-slate-400">Direct Uniswap V3 swaps on test networks. Prices come from the pools onchain and your wallet signs one router call. Pools can be thin or oddly priced: read each quote.</span>
       </div>
+      {blocked && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 text-xs text-red-200">{blocked}</p>}
 
       <div role="radiogroup" aria-label="Network" className="flex flex-wrap gap-1.5">
         {UNISWAP_CHAINS.map((c) => (

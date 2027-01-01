@@ -20,6 +20,7 @@ import { ActivityDrawer } from '@/components/ActivityDrawer'
 import { UniversalHistoryDrawer } from '@/components/UniversalHistoryDrawer'
 import { PositionsButton } from '@/components/PositionsButton'
 import { PredictPage } from '@/predict/PredictPage'
+import { LaunchpadPage } from '@/launchpad/LaunchpadPage'
 import { TopBar } from '@/components/TopBar'
 import { VaultCard } from '@/components/VaultCard'
 import { useBridgeFlow } from '@/hooks/useBridgeFlow'
@@ -37,6 +38,7 @@ const PAGE_COPY: Record<ToolView, { title: string }> = {
   agent: { title: 'AI Execution Agent' },
   portfolio: { title: 'Portfolio' },
   predict: { title: 'Predict.live' },
+  launchpad: { title: 'Memecoin Launchpad' },
 }
 
 /** The view lives in `?view=` and the bridge tool in `?tool=`, so reloads, deep links and the browser Back button all work. Old `?view=universal` and `?view=uniswap` links open the matching tab. */
@@ -45,7 +47,7 @@ function readLocation(): { view: View; tool: BridgeTool } {
   const value = params.get('view')
   if (value === 'universal' || value === 'uniswap') return { view: 'bridge', tool: value }
   const tool = params.get('tool')
-  const view: View = value === 'bridge' || value === 'vault' || value === 'payments' || value === 'agent' || value === 'portfolio' || value === 'predict' ? value : 'home'
+  const view: View = value === 'bridge' || value === 'vault' || value === 'payments' || value === 'agent' || value === 'portfolio' || value === 'predict' || value === 'launchpad' ? value : 'home'
   return { view, tool: tool === 'universal' || tool === 'uniswap' ? tool : 'cctp' }
 }
 
@@ -149,7 +151,7 @@ export default function App() {
           <VaultBackdrop />
         ) : view === 'payments' ? (
           <PaymentBackdrop />
-        ) : view === 'predict' ? null : (
+        ) : view === 'predict' || view === 'launchpad' ? null : (
           <HeroScene light />
         )}
 
@@ -162,8 +164,8 @@ export default function App() {
             {view === 'home' ? (
               <Hero onSelect={go} />
             ) : (
-              <div className={`mx-auto space-y-3 ${view === 'predict' ? 'max-w-3xl lg:max-w-5xl' : view === 'payments' ? 'max-w-4xl xl:max-w-5xl' : view === 'vault' ? 'max-w-2xl lg:max-w-3xl' : view === 'agent' || view === 'portfolio' ? 'max-w-3xl lg:max-w-4xl' : 'max-w-xl sm:max-w-2xl'}`}>
-                <div className={`flex items-center gap-3 ${view === 'predict' ? 'relative z-20 isolate rounded-xl bg-white/85 p-1' : ''}`}>
+              <div className={`mx-auto space-y-3 ${view === 'predict' ? 'max-w-3xl lg:max-w-5xl' : view === 'launchpad' ? 'max-w-4xl lg:max-w-6xl' : view === 'payments' ? 'max-w-4xl xl:max-w-5xl' : view === 'vault' ? 'max-w-2xl lg:max-w-3xl' : view === 'agent' || view === 'portfolio' ? 'max-w-3xl lg:max-w-4xl' : 'max-w-xl sm:max-w-2xl'}`}>
+                <div className={`flex items-center gap-3 ${view === 'predict' || view === 'launchpad' ? 'relative z-20 isolate rounded-xl bg-white/85 p-1' : ''}`}>
                   <button type="button" onClick={() => go('home')} className="btn-ghost shrink-0 font-mono !min-h-10 !px-3">
                     <ArrowLeft className="size-4" aria-hidden /> <span className="hidden sm:inline">Back to Home</span>
                     <span className="sm:hidden">Back</span>
@@ -180,6 +182,8 @@ export default function App() {
 
                 {view === 'predict' ? (
                   <PredictPage />
+                ) : view === 'launchpad' ? (
+                  <LaunchpadPage />
                 ) : view === 'agent' ? (
                   <AgentPage />
                 ) : (

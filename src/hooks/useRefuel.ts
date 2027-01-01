@@ -9,7 +9,7 @@ import { bufferedGas } from '@/lib/fees'
 import { patchRecord, destOf, type BridgeRecord } from '@/lib/history'
 import { getBridgeChain } from '@/lib/networks'
 import { REFUEL_SLIPPAGE_BPS, buildRefuelCalls, quoteRefuel, refuelAmount, type RefuelQuote } from '@/lib/refuel'
-import { DEADLINE_SECONDS, UNISWAP_LOCKED, UNISWAP_NOT_READY, getDeployment, minReceived, routerAbi } from '@/lib/uniswap'
+import { DEADLINE_SECONDS, REFUEL_LOCKED, getRefuelDeployment, minReceived, routerAbi } from '@/lib/uniswap'
 import { describeError, ensureChain, isUserRejection, runTx } from '@/lib/tx'
 
 type QuoteClientArg = Parameters<typeof quoteRefuel>[0]
@@ -17,7 +17,7 @@ type QuoteClientArg = Parameters<typeof quoteRefuel>[0]
 /** Live price for turning `amountIn` USDC into native gas on a chain. undefined: not asked; null: no Uniswap pool with liquidity. */
 export function useRefuelQuote(chainId: number, amountIn: bigint | null) {
   const client = usePublicClient({ chainId })
-  const dep = getDeployment(chainId)
+  const dep = getRefuelDeployment(chainId)
   const chain = getBridgeChain(chainId)
   // Wait for the amount to settle so typing does not fire a quote per keystroke.
   const [settled, setSettled] = useState(amountIn)
@@ -54,9 +54,9 @@ export function useRefuel() {
     async (record: BridgeRecord, nowMs: number): Promise<boolean> => {
       if (!address || !record.refuel || record.refuel.done) return false
       const dest = getBridgeChain(destOf(record))
-      const dep = dest && getDeployment(dest.chainId)
+      const dep = dest && getRefuelDeployment(dest.chainId)
       if (!dest || !dep) {
-        setState({ step: 'error', recordId: record.id, error: UNISWAP_LOCKED ? `${UNISWAP_NOT_READY} The gas top-up uses it, so it is locked too.` : 'Refuel is not available on this chain.' })
+        setState({ step: 'error', recordId: record.id, error: REFUEL_LOCKED ? 'The gas top-up is not ready yet, so it is locked.' : 'Refuel is not available on this chain.' })
         return false
       }
       try {

@@ -6,7 +6,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const NAMES = ['DATABASE_URL', 'PREDICT_OPERATOR_PRIVATE_KEY', 'NEXT_PUBLIC_GEMINI_API_KEY']
+const NAMES = ['DATABASE_URL', 'PREDICT_OPERATOR_PRIVATE_KEY', 'NEXT_PUBLIC_GEMINI_API_KEY', 'LAUNCHPAD_DATABASE_URL', 'LAUNCHPAD_ADMIN_TOKEN']
 // The Gemini key is built empty by `build:client`, so a value in the environment here must not appear in the bundle either.
 const secrets = NAMES.map((name) => [name, (process.env[name] ?? '').trim()] as const).filter(([, value]) => value.length >= 8)
 
