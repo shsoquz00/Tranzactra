@@ -178,3 +178,82 @@ export interface UsdcAdminInfo {
   rounds?: Record<string, number>
   roundsWithErrors?: number
 }
+
+/** One USDC prediction as the admin list shows it. Amounts are raw token units as strings. */
+export type AdminPredictionState = 'open' | 'live' | 'won' | 'lost' | 'refunded'
+export type AdminPredictionFilter = 'all' | 'active' | 'settled' | 'refunded'
+
+export interface AdminPrediction {
+  id: number
+  lane: number
+  idx: number
+  asset: PredictAsset | null
+  durationS: number | null
+  address: string
+  side: 'UP' | 'DOWN'
+  amount: string
+  state: AdminPredictionState
+  roundStatus: string
+  outcome: 'UP' | 'DOWN' | null
+  refundReason: string | null
+  entryPrice: number | null
+  exitPrice: number | null
+  payout: string
+  claimed: boolean
+  claimAmount: string | null
+  txHash: string
+  claimTx: string | null
+  placedAt: number
+}
+
+export interface AdminPredictionsPage {
+  filter: AdminPredictionFilter
+  total: number
+  limit: number
+  offset: number
+  summary: {
+    predictions: number
+    wallets: number
+    open: number
+    live: number
+    settled: number
+    refunded: number
+    stakedTotal: string
+    stakedActive: string
+    upActive: string
+    downActive: string
+    feesAccrued: string
+  }
+  items: AdminPrediction[]
+}
+
+/** One bridge or swap transaction as the admin list shows it. Amounts are raw token units as strings. */
+export interface AdminActivityItem {
+  id: number
+  kind: 'bridge' | 'swap'
+  status: 'pending' | 'verified' | 'rejected'
+  chainId: number
+  address: string
+  txHash: string
+  tokenIn: string | null
+  amountIn: string | null
+  decimalsIn: number | null
+  tokenOut: string | null
+  amountOut: string | null
+  decimalsOut: number | null
+  usdValue: number | null
+  usdBasis: string | null
+  at: number
+  error: string | null
+}
+
+export type AdminActivityFilter = 'all' | 'bridge' | 'swap'
+
+export interface AdminActivityPage {
+  kind: AdminActivityFilter
+  total: number
+  limit: number
+  offset: number
+  summary: { verified: number; pending: number; rejected: number; wallets: number; unpriced: number; usdTotal: number; usdBridge: number; usdSwap: number; bridges: number; swaps: number }
+  items: AdminActivityItem[]
+}

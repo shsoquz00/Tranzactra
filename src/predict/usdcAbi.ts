@@ -22,6 +22,11 @@ export const escrowAbi = parseAbi([
   'function lockBuffer() view returns (uint32)',
   'function staleTimeout() view returns (uint32)',
   'function accruedFees() view returns (uint256)',
+  'function withdrawFees(address to, uint256 amount)',
+  'event FeesWithdrawn(address indexed to, uint256 amount)',
+  'error InsufficientFees()',
+  'error ZeroAddress()',
+  'error OwnableUnauthorizedAccount(address account)',
   'event Predicted(uint8 indexed lane, uint64 indexed idx, address indexed user, uint8 side, uint256 amount)',
   'event RoundLocked(uint8 indexed lane, uint64 indexed idx, uint128 entryPrice)',
   'event RoundSettled(uint8 indexed lane, uint64 indexed idx, uint128 exitPrice, uint8 outcome, uint256 fee)',
@@ -55,6 +60,9 @@ export const ESCROW_ERROR_TEXT: Record<string, string> = {
   NotClaimable: 'This round has not been settled yet.',
   UnsupportedTokenTransfer: 'The USDC transfer did not arrive in full, so nothing was staked.',
   AmountOverflow: 'That amount is too large.',
+  InsufficientFees: 'That is more than the fees collected so far.',
+  ZeroAddress: 'Enter a recipient address.',
+  OwnableUnauthorizedAccount: 'Only the contract owner wallet can withdraw fees.',
 }
 
 export const ROUND_STATUS = ['open', 'locked', 'settled', 'refunded'] as const

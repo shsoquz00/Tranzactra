@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Address, Hex } from 'viem'
 import { ARC_CHAIN_ID } from './networks'
+import { reportActivity } from './report'
 
 export type BridgeStatus = 'initiated' | 'attested' | 'minted' | 'vaulted'
 
@@ -111,6 +112,7 @@ export function upsertRecord(record: BridgeRecord): void {
     ? current.map((r) => (r.id === record.id ? record : r))
     : [record, ...current].slice(0, MAX_RECORDS)
   save(record.account, next)
+  reportActivity('bridge', record.srcChainId, record.burnTx, record.account)
 }
 
 export function patchRecord(account: Address, id: Hex, patch: Partial<BridgeRecord>): BridgeRecord | undefined {

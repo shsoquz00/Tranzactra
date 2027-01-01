@@ -5,6 +5,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Pause, Play } from 'lucide-react'
 import { api, ApiError } from './api'
 import { VOID_TEXT, dateTime, minutes, points, timeOfDay, usd } from './format'
+import { AdminActivity } from './AdminActivity'
+import { AdminFees } from './AdminFees'
+import { AdminPredictions } from './AdminPredictions'
 import { UsdcAdmin } from './UsdcAdmin'
 import { useAdminOverview } from './usePredict'
 import type { Round } from './types'
@@ -105,6 +108,9 @@ export function AdminPanel({ token }: { token: string }) {
       </section>
 
       {o.usdc && <UsdcAdmin info={o.usdc} />}
+      {o.usdc?.enabled && <AdminFees owner={o.usdc.owner} />}
+      {o.usdc?.enabled && <AdminPredictions token={token} />}
+      <AdminActivity token={token} />
 
       <section className="glass-inner p-3" aria-label="Price feed">
         <h3 className="mb-2 font-mono text-xs font-bold uppercase tracking-wide text-slate-500">Price feed</h3>

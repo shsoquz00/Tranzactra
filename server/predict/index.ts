@@ -9,6 +9,7 @@ import { PointsSettlement } from './settlement'
 import { chainConfig, operator } from './chain'
 import { startIndexer } from './usdcIndexer'
 import { startSettler } from './usdcSync'
+import { startActivityVerifier } from './activity'
 
 await migrate()
 
@@ -20,6 +21,8 @@ const scheduler = new Scheduler(settlement)
 
 feed.start()
 scheduler.start()
+// Bridge and swap activity: reads each reported transaction from the chain and records what it moved.
+startActivityVerifier()
 
 // USDC mode: mirror escrow events and post prices. Without a deployed escrow this stays off and virtual points keep working.
 let stopUsdc = () => {}

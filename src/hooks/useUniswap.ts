@@ -7,6 +7,7 @@ import { useAccount, useConfig } from 'wagmi'
 import { getPublicClient, readContract, writeContract } from 'wagmi/actions'
 import { FEE_TIERS, factoryAbi, getDeployment, poolAbi, quoterAbi, routerAbi, verifyDeployment, type DeploymentCheck, type UniToken } from '@/lib/uniswap'
 import { bufferedGas } from '@/lib/fees'
+import { reportActivity } from '@/lib/report'
 import { describeError, isUserRejection, runTx } from '@/lib/tx'
 import { withTimeout } from '@/lib/withTimeout'
 
@@ -168,6 +169,7 @@ export function useUniswapSwap(onSettled?: () => void) {
           return writeContract(config, { ...fx, ...call, gas, chainId: chainId })
         })
         setState({ step: 'done', tx, chainId })
+        reportActivity('swap', chainId, tx, address)
         onSettled?.()
         return true
       } catch (error) {

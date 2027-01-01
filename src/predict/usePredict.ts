@@ -1,10 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAccount, useSignMessage } from 'wagmi'
 import { api, ApiError } from './api'
-import type { AdminOverview, Me, PredictAsset, PredictState, Prediction } from './types'
+import type { AdminActivityFilter, AdminActivityPage, AdminOverview, AdminPredictionFilter, AdminPredictionsPage, Me, PredictAsset, PredictState, Prediction } from './types'
 
 /** Server state, refreshed every second. Prices, rounds and the clock offset all come from the server. */
 export function usePredictState() {
@@ -144,6 +144,32 @@ export function useAdminOverview(token: string | null, enabled: boolean) {
     enabled: !!token && enabled,
     queryFn: ({ signal }) => api('/admin/overview', { token, signal }),
     refetchInterval: 2_000,
+    retry: false,
+  })
+}
+
+export function useAdminPredictions(token: string | null, filter: AdminPredictionFilter, address: string, page: number, pageSize: number) {
+  const params = new URLSearchParams({ state: filter, limit: String(pageSize), offset: String(page * pageSize) })
+  if (address) params.set('address', address)
+  return useQuery<AdminPredictionsPage, ApiError>({
+    queryKey: ['predict', 'admin', 'predictions', token, filter, address, page, pageSize],
+    enabled: !!token,
+    queryFn: ({ signal }) => api(`/admin/predictions?${params.toString()}`, { token, signal }),
+    refetchInterval: 5_000,
+    placeholderData: keepPreviousData,
+    retry: false,
+  })
+}
+
+export function useAdminActivity(token: string | null, kind: AdminActivityFilter, address: string, page: number, pageSize: number) {
+  const params = new URLSearchParams({ kind, limit: String(pageSize), offset: String(page * pageSize) })
+  if (address) params.set('address', address)
+  return useQuery<AdminActivityPage, ApiError>({
+    queryKey: ['predict', 'admin', 'activity', token, kind, address, page, pageSize],
+    enabled: !!token,
+    queryFn: ({ signal }) => api(`/admin/activity?${params.toString()}`, { token, signal }),
+    refetchInterval: 8_000,
+    placeholderData: keepPreviousData,
     retry: false,
   })
 }

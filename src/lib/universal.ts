@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { isAddress, type Address, type Hex } from 'viem'
 import { arbitrumSepolia, arcTestnet, baseSepolia, sepolia } from 'viem/chains'
 import { getUsdc } from '@/onchain-facts'
+import { reportActivity } from './report'
 
 /**
  * Universal Swap & Bridge (testnet only). This module keeps its own chain list and its own history log so it never
@@ -133,11 +134,18 @@ export function upsertURecord(record: URecord) {
   const list = load(record.account)
   const next = [record, ...list.filter((r) => r.id !== record.id)].sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_RECORDS)
   save(record.account, next)
+  reportActivity(record.kind, record.fromChainId, record.tx, record.account)
 }
 
 export function patchURecord(account: Address, id: string, patch: Partial<URecord>) {
-  save(account, load(account).map((r) => (r.id === id ? { ...r, ...patch } : r)))
+  const next = load(account).map((r) => (r.id === id ? { ...r, ...patch } : r))
+  save(account, next)
+  const updated = next.find((r) => r.id === id)
+  if (updated) reportActivity(updated.kind, updated.fromChainId, updated.tx, account)
 }
+
+/** The saved records of one wallet, for the one-time activity backfill. */
+export const getURecords = (account: Address): readonly URecord[] => load(account)
 
 export function useUniversalHistory(account: Address | undefined): readonly URecord[] {
   return useSyncExternalStore(

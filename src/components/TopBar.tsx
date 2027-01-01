@@ -9,6 +9,7 @@ import { NetworkSwitcher } from './NetworkSwitcher'
 import { PositionsButton } from './PositionsButton'
 import { UsdcIcon } from './ui'
 import { useUsdcBalance } from '@/hooks/useUsdcBalance'
+import { useActivityBackfill } from '@/hooks/useActivityBackfill'
 import { fmtUsdc, shortAddress } from '@/lib/format'
 import { getBridgeChain, type BridgeChain } from '@/lib/networks'
 
@@ -25,6 +26,7 @@ function HeaderBalance({ chain }: { chain: BridgeChain }) {
 
 function WalletButton() {
   const { chainId } = useAccount()
+  useActivityBackfill()
   const chain = chainId !== undefined ? getBridgeChain(chainId) : undefined
   return (
     <ConnectKitButton.Custom>

@@ -161,6 +161,35 @@ export async function migrate(): Promise<void> {
     );
     create index if not exists predict_usdc_predictions_address on predict_usdc_predictions (address, block_time desc);
 
+    create table if not exists predict_activity (
+      id bigserial primary key,
+      chain_id int not null,
+      tx_hash text not null,
+      address text not null,
+      kind text not null check (kind in ('bridge', 'swap')),
+      status text not null default 'pending' check (status in ('pending', 'verified', 'rejected')),
+      token_in text,
+      token_in_address text,
+      amount_in numeric(40, 0),
+      decimals_in int,
+      token_out text,
+      token_out_address text,
+      amount_out numeric(40, 0),
+      decimals_out int,
+      usd_value numeric(24, 6),
+      usd_basis text,
+      block_time timestamptz,
+      attempts int not null default 0,
+      next_try_at timestamptz not null default now(),
+      last_error text,
+      created_at timestamptz not null default now(),
+      verified_at timestamptz,
+      unique (chain_id, tx_hash, address)
+    );
+    create index if not exists predict_activity_pending on predict_activity (status, next_try_at);
+    create index if not exists predict_activity_time on predict_activity (block_time desc);
+    create index if not exists predict_activity_address on predict_activity (address);
+
     create table if not exists predict_chain_cursor (
       name text primary key,
       block bigint not null,

@@ -5,6 +5,8 @@ import { Scheduler, setPaused } from './scheduler'
 import { CoinGeckoCoinbaseReference, type MarketReferenceProvider } from './marketinfo'
 import { pauseOnChain } from './usdcSync'
 import { usdcAdmin, usdcPredictions, usdcPublic } from './usdc'
+import { adminActivity, reportActivity } from './activity'
+import { adminPredictions } from './usdcAdminList'
 import { Rejected, adminOverview, me, publicState, ticks } from './service'
 
 const PREFIX = '/api/predict'
@@ -90,6 +92,12 @@ export function createHandler(deps: { feed: PriceFeed; ledger: WalletLedger; sch
       }
     }
 
+    // ---- bridge and swap activity (public report; the server verifies the transaction on chain itself)
+    if (method === 'POST' && sub === '/activity') {
+      if (rateLimited(`activity:${clientKey(req, server)}`, 60, 60_000)) return fail(429, 'rate_limited', 'Too many requests.')
+      return json(await reportActivity(await readJson(req)), 202)
+    }
+
     // ---- sign in
     if (method === 'POST' && sub === '/auth/nonce') {
       if (rateLimited(`nonce:${clientKey(req, server)}`, 20, 60_000)) return fail(429, 'rate_limited', 'Too many requests.')
@@ -124,6 +132,14 @@ export function createHandler(deps: { feed: PriceFeed; ledger: WalletLedger; sch
     if (sub.startsWith('/admin/')) {
       if (!isAdmin(address)) return fail(403, 'forbidden', 'This wallet is not an admin.')
       if (method === 'GET' && sub === '/admin/overview') return json({ ...(await adminOverview(feed, scheduler)), usdc: await usdcAdmin().catch((error: unknown) => ({ enabled: false, problems: [error instanceof Error ? error.message : 'unavailable'] })) })
+      if (method === 'GET' && sub === '/admin/activity') {
+        const q = new URL(req.url).searchParams
+        return json(await adminActivity({ kind: q.get('kind'), address: q.get('address'), limit: q.get('limit'), offset: q.get('offset') }))
+      }
+      if (method === 'GET' && sub === '/admin/predictions') {
+        const q = new URL(req.url).searchParams
+        return json(await adminPredictions({ state: q.get('state'), address: q.get('address'), limit: q.get('limit'), offset: q.get('offset') }))
+      }
       if (method === 'POST' && sub === '/admin/pause') {
         await setPaused(true)
         let chainTx: string | null = null
