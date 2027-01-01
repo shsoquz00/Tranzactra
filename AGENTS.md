@@ -117,14 +117,6 @@ bun run dev   # scripts/dev.ts: starts `next dev` and accepts the Vite-style --h
 
 - Predict.live market data: `src/predict/market/` (Coinbase REST/WebSocket provider, indicators, lightweight-charts candlestick chart, order book, depth, trades). Server reference data: `server/predict/marketinfo.ts` (CoinGecko, Coinbase currencies). Dependency added: `lightweight-charts`.
 
+## Retired: memecoin launchpad
 
-
-## Memecoin launchpad (Arc Testnet)
-
-- Contract `MemeLaunchpad` at `0xf022d4f4f4ab622403a1e8b034b27a988e8e1a2c` (deploy block 80354968). Owner and fee recipient `0x1607aEcf882667AeF14204bd50C7815A3A8d4552` (assumed from the earlier owner wallet; change with `setFeeRecipient` / ownership transfer). USDC ERC-20 view only, 6 decimals; tokens have 18 decimals and a fixed 1B supply.
-- Curve: virtual 170 USDC and 1.073B tokens, 800M sold on the curve, graduation at about 498 USDC collected, fees 1% trade, 2% graduation, 0.3% pool, 1 USDC to launch. Owner can pause new launches and set fees within caps; it cannot stop trading or touch funds.
-- Review: balanced review clean, Slither only timestamp notes, 224 Foundry tests pass. Not a substitute for a paid audit.
-- Server: `server/launchpad` (`bun run launchpad:server`, port 3002, database `launchpad` in the local Postgres container). `bun run launchpad:e2e` runs a full local-chain test. Hosting: `docs/launchpad-hosting.md`, `Dockerfile.launchpad`, `railway.launchpad.json`.
-- Frontend: `src/launchpad/*`, opened from the home button or `?view=launchpad` (`&coin=0x...` for a coin). Dev proxy `/api/launchpad` in `next.config.mjs`.
-- Known limits: the first-minute buy cap is per wallet (many wallets get around it); a creator's first buy is capped at about 2 USDC; images are stored in Postgres; USDC issuer blocklisting of the contract would freeze funds.
-- Not yet run against real Arc USDC with a funded wallet; only the local-chain test and unit tests.
+The memecoin launchpad (contracts, server, screens, Railway files) was removed from the working tree. The full work is in git commit 1144590 (`git show 1144590`). The `MemeLaunchpad` contract it deployed, `0xf022d4f4f4ab622403a1e8b034b27a988e8e1a2c` on Arc Testnet (block 80354968), still exists onchain but nothing in this project uses it. `docs/memecoin-launchpad-plan.md` is kept as the original plan.

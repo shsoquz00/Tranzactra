@@ -19,9 +19,7 @@
     "contracts:test": "forge test",
     "predict:server": "bun run server/predict/index.ts",
     "check:uniswap-direct": "bun run scripts/check-uniswap-direct.ts",
-    "verify:uniswap": "bun run scripts/verify-uniswap.ts",
-    "launchpad:server": "bun run server/launchpad/index.ts",
-    "launchpad:e2e": "bun run server/launchpad/e2e.ts"
+    "verify:uniswap": "bun run scripts/verify-uniswap.ts"
   },
   "dependencies": {
     "@circle-fin/adapter-viem-v2": "^1.19.2",

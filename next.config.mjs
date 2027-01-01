@@ -23,11 +23,7 @@ const nextConfig = {
   async rewrites() {
     if (isExport || !isDev) return []
     const target = process.env.PREDICT_PROXY_TARGET || 'http://127.0.0.1:3001'
-    const launchpad = process.env.LAUNCHPAD_PROXY_TARGET || 'http://127.0.0.1:3002'
-    return [
-      { source: '/api/predict/:path*', destination: `${target}/api/predict/:path*` },
-      { source: '/api/launchpad/:path*', destination: `${launchpad}/api/launchpad/:path*` },
-    ]
+    return [{ source: '/api/predict/:path*', destination: `${target}/api/predict/:path*` }]
   },
   // Silences the multiple-lockfile warning: this folder is the project root.
   outputFileTracingRoot: root,

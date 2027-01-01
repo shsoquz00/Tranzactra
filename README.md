@@ -21,7 +21,6 @@ Built with [Arc Studio](https://studio.arc.io)
 - Recipient and gas top-up (testnet only): send USDC to My Wallet or a Custom Address (risk-scanned first). A gas top-up switch (currently locked) swaps 2, 5 or 10 percent of the transfer into the destination gas token through Uniswap V3 as a second step after arrival; it is not offered on Arc, where USDC is the gas token. Transfer progress and that second step live in the Transfers drawer.
 - Slippage (Uniswap V3 and Universal swaps): presets 0.1%, 0.5%, 1.0% and Auto, with a fee breakdown and the minimum you are guaranteed to receive.
 - Gasless claims (optional, testnet only): when a paymaster is configured, a switch on the CCTP Bridge mints your USDC to a smart account owned by your wallet. The claim on Base, Arbitrum or Ethereum Sepolia is then paid by the gas sponsor and the USDC is moved to your wallet in the same step, so you need no gas funds on the destination chain. It does not apply to EURC (Circle's relayer already delivers it). Without the settings below the switch is hidden and claims work exactly as before.
-- Memecoin launchpad (testnet only): anyone can launch a plain fixed-supply coin with a name, image and description. It trades in USDC on a bonding curve, and when the curve fills it moves into a permanently locked pool. Explore new, trending and graduating coins, open a coin page with a live chart, trades and holders, buy and sell with slippage protection, and see the coins you launched. Every coin's description and image are checked against a hash recorded onchain. A limit on first-minute buys and a report button help against abuse; the launchpad owner can pause new launches but cannot stop trading or touch funds.
 - Uniswap V3 swap (testnet only): swap WETH, USDC, EURC or a token you add by address on Base, Arbitrum or Ethereum Sepolia through Uniswap V3. Prices are live (checked in every fee tier's pool, best one used), approvals are for exactly the amount you swap, and swaps expire after 20 minutes. Add more swaps to run them as one batch transaction. Test pools can be thin, so always read the quote.
 - Activity drawer (testnet only): recent CCTP bridges, swaps and bridges from this browser with Submitted, Confirmed or Failed badges and testnet explorer links. A labelled sample list shows when there is nothing yet.
 - Network pill: the header network switcher shows RPC health (ok, slow, down, with latency) for each test network and switches the wallet's network.
@@ -64,8 +63,6 @@ bun run contracts:build  # compile contracts/ArcVault.sol
 bun run contracts:test   # run Foundry tests
 bun run verify:uniswap   # read-only check of the configured Uniswap V3 addresses and USDC/WETH pools
 bun run check:uniswap-direct  # confirms the Uniswap files make no HTTP calls
-bun run launchpad:server # launchpad API and indexer (needs LAUNCHPAD_* variables and a Postgres database)
-bun run launchpad:e2e    # end-to-end launchpad test on a local chain (needs anvil and the local Postgres)
 ```
 
 To host the app, see `docs/deployment-plan.md`; environment variable templates are in `deploy/`.
@@ -114,16 +111,3 @@ The Markets view has a Chart, Order Book, Depth, Trades, Network and Info panel 
 - **Order book, depth and trades:** one live Coinbase WebSocket (top 50 levels per side). If it drops, the panels say so and show nothing until it reconnects.
 - **Network and Info:** read through the Predict.live server from Coinbase (network status) and CoinGecko (market cap, supply, issue date, all-time high and low). The server caches them, and an unreachable source shows an error state.
 - No prices are simulated. Market data sits behind a `MarketDataProvider` interface (`src/predict/market/types.ts`) and the server's `MarketReferenceProvider`, so another venue or an Arc oracle can replace Coinbase later.
-
-## Memecoin launchpad
-
-Contracts: `contracts/MemeToken.sol` and `contracts/MemeLaunchpad.sol` (Foundry tests in `contracts/test/MemeLaunchpad.*`). The design and rules are in `docs/launchpad-design.md`. The API and indexer live in `server/launchpad` and are hosted as a second service; see `docs/launchpad-hosting.md`.
-
-Environment variables (names only; copy from `deploy/launchpad.env.template` and `deploy/frontend.env.template`):
-
-- `NEXT_PUBLIC_LAUNCHPAD_ADDRESS`, `NEXT_PUBLIC_LAUNCHPAD_DEPLOY_BLOCK`: the deployed launchpad contract. The Launchpad page stays off until the address is set.
-- `NEXT_PUBLIC_LAUNCHPAD_API_URL`: address of the launchpad server when it is on another host. Empty means the same origin.
-- `LAUNCHPAD_ADDRESS`, `LAUNCHPAD_DEPLOY_BLOCK`: the contract the server indexes, and where its scan starts.
-- `LAUNCHPAD_DATABASE_URL` (secret): Postgres database for the launchpad tables.
-- `LAUNCHPAD_ADMIN_TOKEN` (secret): bearer token for hiding coins and reading reports.
-- `LAUNCHPAD_CORS_ORIGINS`, `LAUNCHPAD_PUBLIC_URL`, `LAUNCHPAD_RPC_URL`, `LAUNCHPAD_PORT`, `LAUNCHPAD_HOST`, `LAUNCHPAD_CHAIN_ID`, `LAUNCHPAD_PROXY_TARGET`: optional server and dev-proxy settings.

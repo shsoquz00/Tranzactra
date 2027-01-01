@@ -1,6 +1,6 @@
 # Deployment plan: backend and database on Railway, frontend as a static site
 
-For the full step-by-step checklist with every variable, including the launchpad service, use `docs/railway-checklist.md`.
+For the full step-by-step checklist with every variable, use `docs/railway-checklist.md`.
 
 Arc Testnet only. The steps below happen on your accounts. The repo already has the configs: `railway.json`, `Dockerfile.backend` and the variable templates in `deploy/`.
 
