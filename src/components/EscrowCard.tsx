@@ -75,7 +75,7 @@ function MilestoneRow({ e, m, index, role, nowSec, reviewPeriod, claimWindow, ac
       <div className="flex flex-wrap items-center gap-2">
         {canSubmit && (
           <>
-            <input
+            <input name="link-to-your-work-github-pr-figma-report" autoComplete="off"
               value={proof}
               onChange={(e2) => setProof(e2.target.value)}
               placeholder="Link to your work (GitHub PR, Figma, report)"
@@ -95,7 +95,7 @@ function MilestoneRow({ e, m, index, role, nowSec, reviewPeriod, claimWindow, ac
             </button>
             {inReview && (
               <>
-                <input value={reason} onChange={(e2) => setReason(e2.target.value)} placeholder="Reason to reject" aria-label={`Rejection reason for milestone ${index + 1}`} className="min-h-10 min-w-[8rem] flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-sm text-white outline-none placeholder:text-slate-600 focus:border-sky-300/60" />
+                <input name="reason-to-reject" autoComplete="off" value={reason} onChange={(e2) => setReason(e2.target.value)} placeholder="Reason to reject" aria-label={`Rejection reason for milestone ${index + 1}`} className="min-h-10 min-w-[8rem] flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-sm text-white outline-none placeholder:text-slate-600 focus:border-sky-300/60" />
                 <button type="button" className="btn-ghost !min-h-10 !px-3 text-xs" disabled={anyBusy || !reason.trim()} onClick={() => void actions.reject(e.id, index, reason.trim()).then((ok) => ok && setReason(''))}>
                   {spinner('reject')} Reject
                 </button>

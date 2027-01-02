@@ -93,15 +93,15 @@ export function EscrowCreate({ busy, detail, onCreate }: Props) {
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="space-y-1 text-xs text-slate-400">
           Contributor wallet
-          <input value={contributor} disabled={busy} onChange={(e) => setContributor(e.target.value)} placeholder="0x..." spellCheck={false} autoComplete="off" className={`${field} font-mono text-xs`} />
+          <input name="escrowcreate-input-1" value={contributor} disabled={busy} onChange={(e) => setContributor(e.target.value)} placeholder="0x..." spellCheck={false} autoComplete="off" className={`${field} font-mono text-xs`} />
         </label>
         <label className="space-y-1 text-xs text-slate-400">
           Arbiter wallet (optional)
-          <input value={arbiter} disabled={busy} onChange={(e) => setArbiter(e.target.value)} placeholder="Neutral third party" spellCheck={false} autoComplete="off" className={`${field} font-mono text-xs`} />
+          <input name="neutral-third-party" value={arbiter} disabled={busy} onChange={(e) => setArbiter(e.target.value)} placeholder="Neutral third party" spellCheck={false} autoComplete="off" className={`${field} font-mono text-xs`} />
         </label>
         <label className="space-y-1 text-xs text-slate-400">
           Delivery deadline
-          <input type="date" value={deadlineText} disabled={busy} onChange={(e) => setDeadlineText(e.target.value)} className={field} />
+          <input name="escrowcreate-date-1" autoComplete="off" type="date" value={deadlineText} disabled={busy} onChange={(e) => setDeadlineText(e.target.value)} className={field} />
         </label>
         <div className="space-y-1 text-xs text-slate-400">
           Asset
@@ -129,8 +129,8 @@ export function EscrowCreate({ busy, detail, onCreate }: Props) {
       <ul className="space-y-2" aria-label="Milestones">
         {rows.map((r, i) => (
           <li key={r.id} className="grid grid-cols-[1fr_7rem_2.5rem] items-center gap-2">
-            <input value={r.title} disabled={busy} onChange={(e) => setRows((cur) => cur.map((x) => (x.id === r.id ? { ...x, title: e.target.value } : x)))} aria-label={`Milestone ${i + 1} title`} placeholder={`Milestone ${i + 1}, for example "Landing page in Figma"`} className={field} />
-            <input
+            <input name="escrowcreate-input-3" autoComplete="off" value={r.title} disabled={busy} onChange={(e) => setRows((cur) => cur.map((x) => (x.id === r.id ? { ...x, title: e.target.value } : x)))} aria-label={`Milestone ${i + 1} title`} placeholder={`Milestone ${i + 1}, for example "Landing page in Figma"`} className={field} />
+            <input name="escrowcreate-input-4" autoComplete="off"
               inputMode="decimal"
               value={r.amount}
               disabled={busy}

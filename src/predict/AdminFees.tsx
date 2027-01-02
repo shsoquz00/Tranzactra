@@ -78,13 +78,13 @@ export function AdminFees({ owner }: { owner: string | null | undefined }) {
         <label className="space-y-1 text-[11px] uppercase tracking-wide text-slate-500">
           Amount (USDC)
           <span className="flex gap-1.5">
-            <input value={amountText} onChange={(e) => { setAmountText(e.target.value); setConfirming(false) }} inputMode="decimal" placeholder={accrued !== null ? `All (${fromRaw(accrued, 4)})` : 'All'} className="min-h-10 min-w-0 flex-1 rounded-lg border border-sky-200 bg-white px-3 text-sm normal-case text-slate-800 placeholder:text-slate-400" />
+            <input name="adminfees-input-1" autoComplete="off" value={amountText} onChange={(e) => { setAmountText(e.target.value); setConfirming(false) }} inputMode="decimal" placeholder={accrued !== null ? `All (${fromRaw(accrued, 4)})` : 'All'} className="min-h-10 min-w-0 flex-1 rounded-lg border border-sky-200 bg-white px-3 text-sm normal-case text-slate-800 placeholder:text-slate-400" />
             <button type="button" onClick={() => { if (accrued !== null) setAmountText(fromRaw(accrued, 6)); setConfirming(false) }} className="min-h-10 rounded-lg border border-sky-300 bg-white px-3 text-xs font-bold normal-case text-slate-700">Max</button>
           </span>
         </label>
         <label className="space-y-1 text-[11px] uppercase tracking-wide text-slate-500">
           Send to
-          <input value={toText} onChange={(e) => { setToText(e.target.value); setConfirming(false) }} placeholder={address ? `${short(address)} (connected wallet)` : '0x… recipient'} className="min-h-10 w-full rounded-lg border border-sky-200 bg-white px-3 text-sm normal-case text-slate-800 placeholder:text-slate-400" />
+          <input name="adminfees-input-2" autoComplete="off" value={toText} onChange={(e) => { setToText(e.target.value); setConfirming(false) }} placeholder={address ? `${short(address)} (connected wallet)` : '0x… recipient'} className="min-h-10 w-full rounded-lg border border-sky-200 bg-white px-3 text-sm normal-case text-slate-800 placeholder:text-slate-400" />
         </label>
       </div>
       {!confirming ? (

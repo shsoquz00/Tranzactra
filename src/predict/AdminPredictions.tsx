@@ -100,7 +100,7 @@ export function AdminPredictions({ token }: { token: string }) {
             </button>
           ))}
         </div>
-        <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(0) }} placeholder="Filter by full wallet address" aria-label="Filter by wallet address" className="min-h-9 min-w-0 flex-1 rounded-lg border border-sky-200 bg-white px-3 text-xs text-slate-800 placeholder:text-slate-400" />
+        <input name="filter-by-wallet-address" autoComplete="off" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0) }} placeholder="Filter by full wallet address" aria-label="Filter by wallet address" className="min-h-9 min-w-0 flex-1 rounded-lg border border-sky-200 bg-white px-3 text-xs text-slate-800 placeholder:text-slate-400" />
       </div>
       {search.trim() !== '' && !wallet && <p className="px-1 text-[11px] text-slate-500">Enter the full address (0x and 40 characters) to filter.</p>}
       {list.error ? (

@@ -106,7 +106,7 @@ export function EmployeePortal() {
       </dl>
 
       <label className="flex items-start gap-2 text-xs text-slate-300">
-        <input type="checkbox" checked={sign} onChange={(e) => setSign(e.target.checked)} className="mt-0.5 size-4 accent-sky-500" />
+        <input name="employeeportal-checkbox-1" type="checkbox" checked={sign} onChange={(e) => setSign(e.target.checked)} className="mt-0.5 size-4 accent-sky-500" />
         <span className="text-pretty">Sign each paystub with my wallet. Adds a signature over the paystub fingerprint, so a third party can check that this wallet requested it.</span>
       </label>
 

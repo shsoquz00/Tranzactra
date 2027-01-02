@@ -148,7 +148,7 @@ export function VaultCard() {
 
         <div>
           <div className="flex items-end justify-between gap-3">
-            <input
+            <input name="usdc-amount-to-lock"
               inputMode="decimal"
               aria-label="USDC amount to lock"
               autoComplete="off"
@@ -269,7 +269,7 @@ export function VaultCard() {
             <Coins className="size-4 text-sky-300" aria-hidden /> Fund the reward pool
           </summary>
           <div className="mt-2 flex gap-2 sm:mt-3">
-            <input
+            <input name="usdc-to-add-to-the-reward-pool" autoComplete="off"
               inputMode="decimal"
               aria-label="USDC to add to the reward pool"
               value={fundText}

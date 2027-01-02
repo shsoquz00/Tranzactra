@@ -103,7 +103,7 @@ export function GasStation() {
       <div className="grid gap-2 sm:grid-cols-[1fr_9rem]">
         <label className="space-y-1 text-xs text-slate-400">
           Wallets
-          <select
+          <select name="gasstation-select-1"
             value={source}
             disabled={busy}
             onChange={(e) => setSource(e.target.value)}
@@ -120,7 +120,7 @@ export function GasStation() {
         </label>
         <label className="space-y-1 text-xs text-slate-400">
           Minimum balance (USDC)
-          <input
+          <input name="gasstation-input-1" autoComplete="off"
             inputMode="decimal"
             value={minimumText}
             disabled={busy}
@@ -134,7 +134,7 @@ export function GasStation() {
       </div>
 
       {source === 'paste' && (
-        <textarea
+        <textarea name="wallet-addresses-to-check" autoComplete="off"
           value={pasted}
           disabled={busy}
           onChange={(e) => setPasted(e.target.value)}

@@ -9,7 +9,7 @@ function Num({ label, value, onChange, step = 1 }: { label: string; value: strin
   return (
     <label className="min-w-0 space-y-1">
       <span className="block truncate font-mono text-[11px] uppercase tracking-wide text-slate-500">{label}</span>
-      <input inputMode="decimal" step={step} value={value} onChange={(e) => onChange(e.target.value)} className={field} />
+      <input name="indicatorsettings-input-1" autoComplete="off" inputMode="decimal" step={step} value={value} onChange={(e) => onChange(e.target.value)} className={field} />
     </label>
   )
 }

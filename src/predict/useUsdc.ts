@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { erc20Abi, type Hash } from 'viem'
 import { useAccount, useConfig, useReadContract } from 'wagmi'
 import { readContract, waitForTransactionReceipt, writeContract } from 'wagmi/actions'
-import { getFeePlan, isFeeTooLow, type FeeParams } from '@/lib/fees'
+import { sendWithFees, type FeeParams } from '@/lib/fees'
 import { describeError, ensureChain, isUserRejection } from '@/lib/tx'
 import { api } from './api'
 import { predictChain } from './chainEnv'
@@ -86,13 +86,7 @@ export function useTxFlow() {
         for (const step of planned) {
           patch(step.key, { status: 'wallet' })
           try {
-            let hash: Hash
-            try {
-              hash = await step.send((await getFeePlan(config, predictChain.chainId)).params)
-            } catch (error) {
-              if (!isFeeTooLow(error)) throw error
-              hash = await step.send((await getFeePlan(config, predictChain.chainId, 4n)).params)
-            }
+            const hash: Hash = await sendWithFees(config, predictChain.chainId, step.send)
             patch(step.key, { status: 'confirming', hash })
             const receipt = await waitForTransactionReceipt(config, { hash, chainId: predictChain.chainId })
             if (receipt.status !== 'success') throw new Error('The transaction reverted onchain.')

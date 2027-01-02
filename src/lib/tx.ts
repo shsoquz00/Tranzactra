@@ -3,7 +3,7 @@
 import type { Hash } from 'viem'
 import { getAccount, switchChain, waitForTransactionReceipt } from 'wagmi/actions'
 import type { Config } from 'wagmi'
-import { getFeePlan, isFeeTooLow, type FeeParams } from './fees'
+import { sendWithFees, isFeeTooLow, type FeeParams } from './fees'
 
 export class TxRevertedError extends Error {
   constructor(public readonly hash: Hash) {
@@ -25,13 +25,7 @@ export async function ensureChain(config: Config, chainId: number): Promise<void
  */
 export async function runTx(config: Config, chainId: number, send: (fees: FeeParams) => Promise<Hash>): Promise<Hash> {
   await ensureChain(config, chainId)
-  let hash: Hash
-  try {
-    hash = await send((await getFeePlan(config, chainId)).params)
-  } catch (error) {
-    if (!isFeeTooLow(error)) throw error
-    hash = await send((await getFeePlan(config, chainId, 4n)).params)
-  }
+  const hash = await sendWithFees(config, chainId, send)
   const receipt = await waitForTransactionReceipt(config, { hash, chainId: chainId })
   if (receipt.status !== 'success') throw new TxRevertedError(hash)
   return hash

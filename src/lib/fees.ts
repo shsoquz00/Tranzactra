@@ -100,3 +100,35 @@ export function isFeeTooLow(error: unknown): boolean {
   if (/max fee per gas less than block base fee|fee cap|maxFeePerGas.*(lower|below|less)|base fee|underpriced|gas price below minimum/i.test(text)) return true
   return e.cause ? isFeeTooLow(e.cause) : false
 }
+
+/**
+ * True when the wallet refuses an EIP-1559 fee (maxFeePerGas) because it believes the selected network has none,
+ * which MetaMask does for a custom network it saved without EIP-1559 support.
+ */
+export function isEip1559Unsupported(error: unknown): boolean {
+  const e = error as { shortMessage?: string; message?: string; cause?: unknown } | null
+  if (!e) return false
+  if (/does not support EIP-1559|doesn't support EIP-1559|EIP-1559 transaction but the current network/i.test(`${e.shortMessage ?? ''} ${e.message ?? ''}`)) return true
+  return e.cause ? isEip1559Unsupported(e.cause) : false
+}
+
+/**
+ * Send a transaction priced from live chain data. Retries once with more headroom when the fee lands under the base fee,
+ * and, when the wallet rejects EIP-1559 fees for this network, retries with no fee fields so the wallet prices it itself.
+ */
+export async function sendWithFees<T>(config: Config, chainId: number, send: (fees: FeeParams) => Promise<T>): Promise<T> {
+  const attempt = async (multiplier?: bigint): Promise<T> => {
+    try {
+      return await send((await getFeePlan(config, chainId, multiplier)).params)
+    } catch (error) {
+      if (isEip1559Unsupported(error)) return send({})
+      throw error
+    }
+  }
+  try {
+    return await attempt()
+  } catch (error) {
+    if (!isFeeTooLow(error)) throw error
+    return attempt(4n)
+  }
+}

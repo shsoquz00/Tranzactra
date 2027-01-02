@@ -117,7 +117,7 @@ export function TreasuryNewProposal({ busy, treasury, threshold, positions, onSu
   )
 
   const amountField = (
-    <input
+    <input name="amount" autoComplete="off"
       inputMode="decimal"
       value={amountText}
       disabled={busy}
@@ -157,7 +157,7 @@ export function TreasuryNewProposal({ busy, treasury, threshold, positions, onSu
       {kind === 'batch' && (
         <div className="space-y-2">
           {assetPicker}
-          <textarea
+          <textarea name="recipients-and-amounts" autoComplete="off"
             value={text}
             disabled={busy}
             onChange={(e) => setText(e.target.value)}
@@ -168,7 +168,7 @@ export function TreasuryNewProposal({ busy, treasury, threshold, positions, onSu
             className={`${field} font-mono text-xs leading-relaxed`}
           />
           <label className="flex items-start gap-2 text-xs text-slate-300">
-            <input type="checkbox" checked={skipFailed} disabled={busy} onChange={(e) => setSkipFailed(e.target.checked)} className="mt-0.5 size-4 accent-sky-500" />
+            <input name="treasurynewproposal-checkbox-1" type="checkbox" checked={skipFailed} disabled={busy} onChange={(e) => setSkipFailed(e.target.checked)} className="mt-0.5 size-4 accent-sky-500" />
             <span>Skip recipients that cannot receive and pay the rest</span>
           </label>
           <RiskScanner scan={risk.scan} isLoading={risk.isLoading} signature={risk.signature} acknowledgedFor={riskAck} onAcknowledge={setRiskAck} subject="this treasury payment" />
@@ -184,7 +184,7 @@ export function TreasuryNewProposal({ busy, treasury, threshold, positions, onSu
       {kind === 'vault-deposit' && (
         <div className="grid grid-cols-[1fr_auto] items-center gap-2">
           {amountField}
-          <select value={days} disabled={busy} onChange={(e) => setDays(Number(e.target.value))} aria-label="Lock duration" className={`${field} !w-auto`}>
+          <select name="lock-duration" value={days} disabled={busy} onChange={(e) => setDays(Number(e.target.value))} aria-label="Lock duration" className={`${field} !w-auto`}>
             {LOCK_TIERS.map((d) => (
               <option key={d} value={d}>
                 {d} days
@@ -197,7 +197,7 @@ export function TreasuryNewProposal({ busy, treasury, threshold, positions, onSu
 
       {kind === 'vault-action' && (
         <div className="grid gap-2 sm:grid-cols-2">
-          <select value={positionId} disabled={busy} onChange={(e) => setPositionId(e.target.value)} aria-label="Vault position" className={field}>
+          <select name="vault-position" value={positionId} disabled={busy} onChange={(e) => setPositionId(e.target.value)} aria-label="Vault position" className={field}>
             <option value="">{openPositions.length === 0 ? 'No treasury positions' : 'Choose a position'}</option>
             {openPositions.map((p) => (
               <option key={String(p.id)} value={String(p.id)}>
@@ -205,7 +205,7 @@ export function TreasuryNewProposal({ busy, treasury, threshold, positions, onSu
               </option>
             ))}
           </select>
-          <select value={vaultAction} disabled={busy} onChange={(e) => setVaultAction(e.target.value as 'withdraw' | 'requestEarlyUnlock')} aria-label="Vault action" className={field}>
+          <select name="vault-action" value={vaultAction} disabled={busy} onChange={(e) => setVaultAction(e.target.value as 'withdraw' | 'requestEarlyUnlock')} aria-label="Vault action" className={field}>
             <option value="withdraw">Withdraw (after unlock)</option>
             <option value="requestEarlyUnlock">Request early unlock</option>
           </select>
@@ -216,7 +216,7 @@ export function TreasuryNewProposal({ busy, treasury, threshold, positions, onSu
         <div className="space-y-2">
           {assetPicker}
           <div className="grid grid-cols-[1fr_8rem] gap-2">
-            <input value={to} disabled={busy} onChange={(e) => setTo(e.target.value.trim())} aria-label="Recipient address" placeholder="Recipient wallet address" spellCheck={false} autoComplete="off" className={`${field} font-mono text-xs`} />
+            <input name="recipient-address" value={to} disabled={busy} onChange={(e) => setTo(e.target.value.trim())} aria-label="Recipient address" placeholder="Recipient wallet address" spellCheck={false} autoComplete="off" className={`${field} font-mono text-xs`} />
             {amountField}
           </div>
         </div>

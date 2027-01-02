@@ -45,7 +45,7 @@ export function PinTokenPanel({ account, pins }: { account: string; pins: readon
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="block text-xs text-slate-300">
             Chain
-            <select value={chainId} onChange={(e) => setChainId(Number(e.target.value))} className={`${field} mt-1`}>
+            <select name="pintokenpanel-select-1" value={chainId} onChange={(e) => setChainId(Number(e.target.value))} className={`${field} mt-1`}>
               {PORTFOLIO_CHAINS.map((c) => (
                 <option key={c.chainId} value={c.chainId}>
                   {c.name}
@@ -55,12 +55,12 @@ export function PinTokenPanel({ account, pins }: { account: string; pins: readon
           </label>
           <label className="block text-xs text-slate-300">
             Symbol (optional label)
-            <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={12} placeholder="Read from the contract" className={`${field} mt-1`} />
+            <input name="read-from-the-contract" autoComplete="off" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={12} placeholder="Read from the contract" className={`${field} mt-1`} />
           </label>
         </div>
         <label className="block text-xs text-slate-300">
           Contract address
-          <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="0x..." spellCheck={false} autoComplete="off" className={`${field} mt-1`} />
+          <input name="pintokenpanel-input-2" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="0x..." spellCheck={false} autoComplete="off" className={`${field} mt-1`} />
         </label>
         {error && (
           <p role="alert" className="text-xs text-red-300">

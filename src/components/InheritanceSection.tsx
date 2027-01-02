@@ -61,7 +61,7 @@ function ProtectedCard({ p, nowSec, actions }: { p: ProtectedPosition; nowSec: n
                 {actions.pending?.key === `unlock-${p.id}` ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null} Request early unlock
               </button>
             )}
-            <input
+            <input name="new-nominee-empty-removes" autoComplete="off"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="New nominee (empty removes)"

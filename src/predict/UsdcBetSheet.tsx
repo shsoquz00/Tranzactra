@@ -131,7 +131,7 @@ export function UsdcBetSheet({ usdc, lane, idx, opensAtMs, locksAtMs, nowMs, fee
             ))}
             <label className="relative flex-[2]">
               <span className="sr-only">Stake in USDC</span>
-              <input
+              <input name="usdcbetsheet-input-1" autoComplete="off"
                 inputMode="decimal"
                 value={stake}
                 onChange={(e) => new RegExp(`^\\d{0,6}(\\.\\d{0,${predictChain.decimals}})?$`).test(e.target.value) && setStake(e.target.value)}

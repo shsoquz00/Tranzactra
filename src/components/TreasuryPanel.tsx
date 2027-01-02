@@ -57,7 +57,7 @@ export function TreasuryPanel() {
           <Lock className="size-3.5" aria-hidden /> Arc Testnet only · approvals enforced onchain
         </span>
         {mine.treasuries.length > 1 && (
-          <select
+          <select name="choose-a-treasury"
             value={treasury}
             onChange={(e) => setSelected(e.target.value as Address)}
             aria-label="Choose a treasury"
@@ -125,7 +125,7 @@ export function TreasuryPanel() {
                   placeholder="Amount"
                   className="min-h-10 w-28 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-right text-sm tabular-nums text-white outline-none placeholder:text-slate-600 focus:border-sky-300/60"
                 />
-                <select value={fundToken} onChange={(e) => setFundToken(e.target.value as TokenSymbol)} aria-label="Token to deposit" className="min-h-10 rounded-lg border border-white/10 bg-white/[0.04] px-2 text-sm text-white outline-none">
+                <select name="token-to-deposit" value={fundToken} onChange={(e) => setFundToken(e.target.value as TokenSymbol)} aria-label="Token to deposit" className="min-h-10 rounded-lg border border-white/10 bg-white/[0.04] px-2 text-sm text-white outline-none">
                   <option value="USDC">USDC</option>
                   {tokenAddress(ARC, 'EURC') && <option value="EURC">EURC</option>}
                 </select>

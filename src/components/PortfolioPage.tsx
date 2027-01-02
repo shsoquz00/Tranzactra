@@ -155,7 +155,7 @@ export function PortfolioPage({ onBridge, onSwap }: { onBridge: (chainId: number
           <label className="relative block flex-1">
             <span className="sr-only">Search tokens</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" aria-hidden />
-            <input
+            <input name="search-token-or-chain"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -165,7 +165,7 @@ export function PortfolioPage({ onBridge, onSwap }: { onBridge: (chainId: number
             />
           </label>
           <label className="flex min-h-8 items-center gap-2 px-1 text-xs text-slate-300 sm:min-h-11">
-            <input type="checkbox" checked={showZero} onChange={(e) => setShowZero(e.target.checked)} className="size-4 accent-sky-500" />
+            <input name="portfoliopage-checkbox-1" type="checkbox" checked={showZero} onChange={(e) => setShowZero(e.target.checked)} className="size-4 accent-sky-500" />
             Show zero balances
           </label>
         </div>

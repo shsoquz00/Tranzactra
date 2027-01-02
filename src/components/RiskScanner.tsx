@@ -88,7 +88,7 @@ export function RiskScanner({ scan, isLoading, signature, acknowledgedFor, onAck
 
       {scan.hasCritical && (
         <label className="flex items-start gap-2 text-xs text-slate-200">
-          <input type="checkbox" checked={acknowledged} onChange={(e) => onAcknowledge(e.target.checked ? signature : undefined)} className="mt-0.5 size-4 accent-sky-500" />
+          <input name="riskscanner-checkbox-1" type="checkbox" checked={acknowledged} onChange={(e) => onAcknowledge(e.target.checked ? signature : undefined)} className="mt-0.5 size-4 accent-sky-500" />
           <span>I reviewed the critical findings above and still want to continue.</span>
         </label>
       )}
@@ -109,7 +109,7 @@ export function RiskScanner({ scan, isLoading, signature, acknowledgedFor, onAck
         <div className="mt-3 space-y-1.5">
           <p className="font-medium text-slate-300">Your watchlist</p>
           <div className="flex gap-2">
-            <input
+            <input name="address-to-add-to-your-watchlist" autoComplete="off"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="Wallet address to always flag"

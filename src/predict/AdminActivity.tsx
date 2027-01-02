@@ -89,7 +89,7 @@ export function AdminActivity({ token }: { token: string }) {
             <button key={f.id} type="button" role="tab" aria-selected={kind === f.id} onClick={() => { setKind(f.id); setPage(0) }} className={`min-h-9 rounded-lg border px-3 text-xs font-bold ${kind === f.id ? 'border-sky-500 bg-sky-50 text-sky-800' : 'border-sky-200 bg-white text-slate-600'}`}>{f.label}</button>
           ))}
         </div>
-        <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(0) }} placeholder="Filter by full wallet address" aria-label="Filter by wallet address" className="min-h-9 min-w-0 flex-1 rounded-lg border border-sky-200 bg-white px-3 text-xs text-slate-800 placeholder:text-slate-400" />
+        <input name="filter-by-wallet-address" autoComplete="off" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0) }} placeholder="Filter by full wallet address" aria-label="Filter by wallet address" className="min-h-9 min-w-0 flex-1 rounded-lg border border-sky-200 bg-white px-3 text-xs text-slate-800 placeholder:text-slate-400" />
       </div>
       {list.error ? (
         <p role="alert" className="rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-800">{list.error.message}</p>

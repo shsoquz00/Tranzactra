@@ -76,7 +76,7 @@ export function RecipientSelector({
         <div className="space-y-2">
           <label className="block">
             <span className="sr-only">Recipient address on {destName}</span>
-            <input
+            <input name="recipientselector-input-1"
               value={custom}
               onChange={(e) => onCustomChange(e.target.value)}
               disabled={disabled}

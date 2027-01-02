@@ -198,7 +198,7 @@ export function PayrollAnalytics() {
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-xs text-slate-300">
             Period
-            <select value={month} onChange={(e) => setMonth(e.target.value)} className="min-h-10 rounded-lg border border-white/10 bg-white/[0.04] px-2 text-sm text-white outline-none focus:border-sky-300/60">
+            <select name="payrollanalytics-select-1" value={month} onChange={(e) => setMonth(e.target.value)} className="min-h-10 rounded-lg border border-white/10 bg-white/[0.04] px-2 text-sm text-white outline-none focus:border-sky-300/60">
               <option value="all">All time</option>
               {months.map((m) => (
                 <option key={m} value={m}>
@@ -208,7 +208,7 @@ export function PayrollAnalytics() {
             </select>
           </label>
           <label className="flex items-center gap-2 text-xs text-slate-300">
-            <input type="checkbox" checked={perRecipient} onChange={(e) => setPerRecipient(e.target.checked)} className="size-4 accent-sky-500" />
+            <input name="payrollanalytics-checkbox-1" type="checkbox" checked={perRecipient} onChange={(e) => setPerRecipient(e.target.checked)} className="size-4 accent-sky-500" />
             One row per recipient (names and roles from saved payrolls)
           </label>
         </div>

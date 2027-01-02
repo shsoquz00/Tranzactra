@@ -33,7 +33,7 @@ export function NomineeField({ value, onChange, disabled, scan, isScanning, sign
         <div className="space-y-2 rounded-xl bg-white/[0.04] p-3">
           <label className="block space-y-1 text-xs text-slate-400">
             Nominee wallet address
-            <input
+            <input name="0x-wallet-that-may-inherit-this-lock"
               value={value}
               disabled={disabled}
               onChange={(e) => onChange(e.target.value)}

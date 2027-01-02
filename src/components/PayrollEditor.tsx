@@ -150,7 +150,7 @@ function EditorPanel({ mode, initial, onSave, onClose }: Omit<Props, 'open'>) {
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-xs text-slate-400">
             Payroll name
-            <input ref={nameRef} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Engineering team" className={field} />
+            <input name="engineering-team" autoComplete="off" ref={nameRef} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Engineering team" className={field} />
           </label>
           <div className="space-y-1 text-xs text-slate-400">
             Pay in
@@ -175,7 +175,7 @@ function EditorPanel({ mode, initial, onSave, onClose }: Omit<Props, 'open'>) {
           </div>
           <label className="space-y-1 text-xs text-slate-400">
             Day of the month
-            <select value={day} onChange={(e) => setDay(Number(e.target.value))} className={field}>
+            <select name="payrolleditor-select-1" value={day} onChange={(e) => setDay(Number(e.target.value))} className={field}>
               {DAYS.map((d) => (
                 <option key={d} value={d}>
                   {d === 0 ? 'Last day of the month' : `Day ${d}`}
@@ -185,7 +185,7 @@ function EditorPanel({ mode, initial, onSave, onClose }: Omit<Props, 'open'>) {
           </label>
           <label className="space-y-1 text-xs text-slate-400">
             Time ({Intl.DateTimeFormat().resolvedOptions().timeZone})
-            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={field} />
+            <input name="payrolleditor-time-1" autoComplete="off" type="time" value={time} onChange={(e) => setTime(e.target.value)} className={field} />
           </label>
         </div>
         <p className="text-xs text-sky-300">{describeSchedule({ day, time })}</p>
@@ -215,7 +215,7 @@ function EditorPanel({ mode, initial, onSave, onClose }: Omit<Props, 'open'>) {
           </div>
           <label className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
             Pre-approve
-            <select value={cycles} onChange={(e) => setCycles(Number(e.target.value))} className={`${field} !w-auto`} aria-label="Months of allowance">
+            <select name="months-of-allowance" value={cycles} onChange={(e) => setCycles(Number(e.target.value))} className={`${field} !w-auto`} aria-label="Months of allowance">
               {CYCLE_OPTIONS.map((c) => (
                 <option key={c} value={c}>
                   {c === 0 ? 'Nothing (approve at each run)' : `${c} monthly run${c === 1 ? '' : 's'}`}
@@ -231,7 +231,7 @@ function EditorPanel({ mode, initial, onSave, onClose }: Omit<Props, 'open'>) {
         </section>
 
         <label className="flex items-start gap-2 text-xs text-slate-300">
-          <input type="checkbox" checked={skipFailed} disabled={saving} onChange={(e) => setSkipFailed(e.target.checked)} className="mt-0.5 size-4 accent-sky-500" />
+          <input name="payrolleditor-checkbox-1" type="checkbox" checked={skipFailed} disabled={saving} onChange={(e) => setSkipFailed(e.target.checked)} className="mt-0.5 size-4 accent-sky-500" />
           <span className="text-pretty">Skip recipients that cannot receive {token} and pay the rest. Off means all or nothing.</span>
         </label>
 

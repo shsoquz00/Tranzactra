@@ -34,7 +34,7 @@ export function TreasuryCreate({ busy, onCreate }: { busy: boolean; onCreate: (o
       <ul className="space-y-2" aria-label="Treasury owners">
         {owners.map((owner, i) => (
           <li key={i} className="flex items-center gap-2">
-            <input
+            <input name="treasurycreate-input-1"
               value={owner}
               disabled={busy}
               onChange={(e) => setOwners((cur) => cur.map((o, j) => (j === i ? e.target.value : o)))}
@@ -57,7 +57,7 @@ export function TreasuryCreate({ busy, onCreate }: { busy: boolean; onCreate: (o
         </button>
         <label className="flex items-center gap-2 text-xs text-slate-300">
           Approvals required
-          <select
+          <select name="treasurycreate-select-1"
             value={effectiveThreshold}
             disabled={busy}
             onChange={(e) => setThreshold(Number(e.target.value))}

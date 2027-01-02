@@ -209,7 +209,7 @@ export function PaymentCard({ onSchedule }: { onSchedule?: (draft: PayrollDraft)
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex flex-1 items-center gap-2 text-xs text-slate-300">
               <span className="whitespace-nowrap">Set uniform amount for all recipients</span>
-              <input
+              <input name="paymentcard-input-1" autoComplete="off"
                 inputMode="decimal"
                 aria-label={`Uniform ${token} amount`}
                 value={uniformText}
@@ -237,7 +237,7 @@ export function PaymentCard({ onSchedule }: { onSchedule?: (draft: PayrollDraft)
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
           <p className="eyebrow">Recipients</p>
           <div className="flex items-center gap-2">
-            <input ref={fileRef} type="file" accept=".csv,.txt,text/csv,text/plain" className="sr-only" aria-label="Upload a CSV of recipients" onChange={(e) => void onFile(e.target.files?.[0]).finally(() => (e.target.value = ''))} />
+            <input name="upload-a-csv-of-recipients" ref={fileRef} type="file" accept=".csv,.txt,text/csv,text/plain" className="sr-only" aria-label="Upload a CSV of recipients" onChange={(e) => void onFile(e.target.files?.[0]).finally(() => (e.target.value = ''))} />
             <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="btn-ghost !min-h-9 !px-3 text-xs">
               <FileUp className="size-4" aria-hidden /> Upload CSV
             </button>
@@ -307,7 +307,7 @@ export function PaymentCard({ onSchedule }: { onSchedule?: (draft: PayrollDraft)
       <RiskScanner scan={risk.scan} isLoading={risk.isLoading} signature={risk.signature} acknowledgedFor={riskAck} onAcknowledge={setRiskAck} />
 
       <label className="flex shrink-0 items-start gap-2 text-[11px] leading-snug text-slate-300 sm:text-xs">
-        <input type="checkbox" checked={skipFailed} disabled={busy} onChange={(e) => setSkipFailed(e.target.checked)} className="mt-0.5 size-4 accent-sky-500" />
+        <input name="paymentcard-checkbox-1" type="checkbox" checked={skipFailed} disabled={busy} onChange={(e) => setSkipFailed(e.target.checked)} className="mt-0.5 size-4 accent-sky-500" />
         <span className="text-pretty sm:hidden">Skip recipients that cannot receive {token} and pay the rest. Off means all or nothing.</span>
         <span className="hidden text-pretty sm:inline">
           Skip recipients that cannot receive {token} (for example a blocked address) and pay the rest. Skipped amounts stay in your wallet and are listed afterwards. Off means all or nothing.

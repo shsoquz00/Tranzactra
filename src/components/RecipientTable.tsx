@@ -60,7 +60,7 @@ export function RecipientTable({ rows, symbol, uniform, disabled, onChange, onRe
                 <li key={row.id} className="px-2 py-1.5 sm:py-2">
                   <div className={COLUMNS}>
                     <span className="text-center font-mono text-xs tabular-nums text-slate-500">{index + 1}</span>
-                    <input
+                    <input name="employee-name"
                       value={row.name}
                       disabled={disabled}
                       onChange={(e) => onChange(row.id, { name: e.target.value })}
@@ -69,7 +69,7 @@ export function RecipientTable({ rows, symbol, uniform, disabled, onChange, onRe
                       autoComplete="off"
                       className={`${fieldClass} border-white/10`}
                     />
-                    <input
+                    <input name="0x-wallet-address"
                       value={row.address}
                       disabled={disabled}
                       onChange={(e) => onChange(row.id, { address: e.target.value.trim() })}
@@ -80,7 +80,7 @@ export function RecipientTable({ rows, symbol, uniform, disabled, onChange, onRe
                       spellCheck={false}
                       className={`${fieldClass} font-mono text-xs ${addressBad ? 'border-red-400/70' : 'border-white/10'}`}
                     />
-                    <input
+                    <input name="job-title-role"
                       value={row.role}
                       disabled={disabled}
                       onChange={(e) => onChange(row.id, { role: e.target.value })}
@@ -90,7 +90,7 @@ export function RecipientTable({ rows, symbol, uniform, disabled, onChange, onRe
                       className={`${fieldClass} border-white/10`}
                     />
                     <div>
-                      <input
+                      <input name="recipienttable-input-4" autoComplete="off"
                         value={row.amount}
                         disabled={disabled}
                         inputMode="decimal"

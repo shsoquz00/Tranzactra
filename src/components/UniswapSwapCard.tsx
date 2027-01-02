@@ -229,10 +229,10 @@ export function UniswapSwapCard({ initialChainId, initialIn, initialOut }: { ini
                 )}
               </div>
               <div className="grid grid-cols-[auto_1fr] gap-2">
-                <select aria-label={`Swap ${i + 1} pay with`} value={v.tokenIn?.address ?? ''} onChange={(e) => update(v.leg.id, { inAddr: e.target.value })} disabled={working} className={`${field} w-28`}>
+                <select name="uniswapswapcard-select-1" aria-label={`Swap ${i + 1} pay with`} value={v.tokenIn?.address ?? ''} onChange={(e) => update(v.leg.id, { inAddr: e.target.value })} disabled={working} className={`${field} w-28`}>
                   {tokens.map((t) => <option key={t.address} value={t.address}>{t.symbol}</option>)}
                 </select>
-                <input aria-label={`Swap ${i + 1} amount`} inputMode="decimal" value={v.leg.amount} onChange={(e) => {
+                <input name="uniswapswapcard-input-1" autoComplete="off" aria-label={`Swap ${i + 1} amount`} inputMode="decimal" value={v.leg.amount} onChange={(e) => {
                   const next = cleanAmount(e.target.value, v.tokenIn?.decimals ?? 6)
                   if (next !== null) update(v.leg.id, { amount: next })
                 }} disabled={working} placeholder="0.00" className={`${field} text-right text-lg`} />
@@ -245,7 +245,7 @@ export function UniswapSwapCard({ initialChainId, initialIn, initialOut }: { ini
               </div>
               <div className="flex items-center justify-center text-slate-500"><ArrowDown className="size-4" aria-hidden /></div>
               <div className="grid grid-cols-[auto_1fr] items-center gap-2">
-                <select aria-label={`Swap ${i + 1} receive`} value={v.tokenOut?.address ?? ''} onChange={(e) => update(v.leg.id, { outAddr: e.target.value })} disabled={working} className={`${field} w-28`}>
+                <select name="uniswapswapcard-select-2" aria-label={`Swap ${i + 1} receive`} value={v.tokenOut?.address ?? ''} onChange={(e) => update(v.leg.id, { outAddr: e.target.value })} disabled={working} className={`${field} w-28`}>
                   {tokens.map((t) => <option key={t.address} value={t.address}>{t.symbol}</option>)}
                 </select>
                 <p className="text-right font-mono text-lg tabular-nums text-white" aria-live="polite">
@@ -300,7 +300,7 @@ export function UniswapSwapCard({ initialChainId, initialIn, initialOut }: { ini
         <summary className="min-h-8 cursor-pointer list-none font-mono text-xs font-semibold text-white">Add a token by address</summary>
         <div className="mt-2 space-y-2">
           <div className="flex gap-2">
-            <input aria-label="Token contract address" value={customText} onChange={(e) => setCustomText(e.target.value)} placeholder="0x..." spellCheck={false} className={`${field} flex-1`} />
+            <input name="token-contract-address" autoComplete="off" aria-label="Token contract address" value={customText} onChange={(e) => setCustomText(e.target.value)} placeholder="0x..." spellCheck={false} className={`${field} flex-1`} />
             <button type="button" onClick={() => void addCustom()} disabled={!isConnected || customBusy || !isAddress(customText.trim(), { strict: false })} className="btn-ghost !w-auto px-3 text-xs">{customBusy ? 'Checking...' : 'Add'}</button>
           </div>
           {!isConnected && <p className="text-[11px] text-slate-400">Connect a wallet to save a token.</p>}

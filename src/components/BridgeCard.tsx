@@ -248,7 +248,7 @@ export function BridgeCard({ flow, eurc, onStarted, onOpenSwap, from, to, onRout
             <ChainSelect label="Source chain" value={from} otherId={to.chainId} disabled={busy} onPick={(c) => onRouteChange(c, to)} />
           </div>
           <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
-            <input
+            <input name="bridgecard-input-1"
               inputMode="decimal"
               aria-label={`Amount of ${token} to bridge`}
               autoComplete="off"

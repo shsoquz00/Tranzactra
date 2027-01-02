@@ -136,7 +136,7 @@ export function UniversalSwapCard({ initialChainId, initialToken }: { initialCha
           <UniversalSelect label="Source chain" value={fromId} options={chainOptions} onChange={pickFrom} disabled={working} />
           <UniversalSelect label="Source token" value={tokenIn} options={tokenOptions(fromId)} onChange={setTokenIn} disabled={working} />
         </div>
-        <input
+        <input name="universalswapcard-input-1"
           inputMode="decimal"
           autoComplete="off"
           aria-label={`Amount of ${tokenIn}`}
